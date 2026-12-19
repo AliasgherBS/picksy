@@ -1,16 +1,33 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { ToastHost } from '@/components/toast';
+import { env } from '@/lib/env.ts';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Pixie",
-  description: "One link. Everyone picks.",
+  metadataBase: new URL(env.siteUrl),
+  title: {
+    default: 'Pixie — one link, everyone picks',
+    template: '%s — Pixie',
+  },
+  description:
+    'Photograph the options, say what they are, and send one link. Everyone taps the one they like and you watch the answer arrive.',
+  applicationName: 'Pixie',
+  openGraph: {
+    type: 'website',
+    siteName: 'Pixie',
+    title: 'Pixie — one link, everyone picks',
+    description: 'Send the options. Get the answer.',
+  },
+  twitter: { card: 'summary_large_image' },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#C2410C",
+  viewportFit: 'cover',
+  themeColor: '#C2410C',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({
@@ -18,7 +35,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ToastHost>{children}</ToastHost>
+      </body>
     </html>
   );
 }

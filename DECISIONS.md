@@ -42,3 +42,31 @@ plan relies on for its per-route cache column (`no-store` for `/s/[id]`, static
 with `revalidate 3600` for `/` and `/demo`). Turning the flag off keeps the
 plan's cache model expressible as written. No `runtime` export is used anywhere;
 everything runs on the Node.js runtime, per §9.1.
+
+## D2. `.ts` extensions on relative imports inside `lib/`
+
+§15.1 requires `node:test` with `--experimental-strip-types` and test imports
+that end in `.ts`. Node's type stripping does no path-alias resolution and wants
+an explicit extension, so modules a test reaches must be importable as written.
+`lib/` therefore imports its own siblings relatively and with the `.ts`
+extension (`./env.ts`), and `tsconfig.json` sets `allowImportingTsExtensions`.
+`app/` and `components/` keep the `@/` alias. `rewriteRelativeImportExtensions`
+is *off*: with it on, TypeScript rejects an aliased import that carries a `.ts`
+extension (TS2877), which `app/` needs for `@/lib/env.ts`.
+
+## D3. `app/tokens` stays in the tree
+
+W3 calls for a page that renders every token, icon and type size. It is kept
+rather than deleted after the check: it is static, costs 1 kB of build output,
+is marked `robots: { index: false }`, and is linked from nowhere. It is the
+cheapest way for anyone touching the CSS later to see what they have broken.
+
+## D4. Urdu is a string table, not a second rendering mode
+
+§16.2 gives an Urdu string for every piece of chooser-facing copy and §8.5 says
+Urdu renders in `--font-ur` with `line-height: 2` and `dir="rtl"` **on the
+Urdu block only**. Pixie implements that as a `.ur` class plus a language
+toggle in the sticky bar on chooser-facing pages, not as a routed locale: there
+is no `/ur` route, no middleware, no `lang` segment. The toggle is client state
+held in `localStorage`. A routed locale would double every page for copy that
+is one table deep.
