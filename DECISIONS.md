@@ -1,0 +1,44 @@
+# DECISIONS
+
+Every judgement call made while building Pixie that `PLAN.md` did not already
+settle, plus the deviations this build run was forced into. Section references
+are to `PLAN.md`. Newest at the bottom.
+
+---
+
+## D0. This run has no credentials and no CLIs — local fallbacks everywhere
+
+**Context.** The build machine has neither `gh` nor `vercel` installed, nobody is
+authenticated to either, and there is no `OPENAI_API_KEY`, no Upstash Redis and no
+Vercel Blob token. §13.1 says to stop in that case. The instruction governing this
+run overrides that: build everything, skip only the work that genuinely needs a
+remote service.
+
+**Decision.** Every adapter named in the plan is written exactly as specified,
+behind its documented interface, **and** each one carries a local fallback that
+engages automatically when its environment variables are absent:
+
+| Plan's service | Adapter | Fallback when env is absent |
+| --- | --- | --- |
+| Upstash Redis | `lib/redis.ts` | In-process `Map` store with the same command surface and real TTL semantics |
+| Vercel Blob | `lib/blob.ts` | Multipart upload to `/api/upload/local`, written to `public/uploads` |
+| OpenAI via AI SDK | `lib/model.ts` | `PIXIE_FIXTURES` mode, canned responses from `lib/fixtures.ts` |
+
+`lib/env.ts` therefore treats every service variable as optional and exposes a
+`mode` per service rather than throwing. It still throws on a variable that is
+present but malformed. The app runs and is fully exercisable with `npm run dev`
+and no `.env.local` at all.
+
+**Skipped as a consequence:** the repository half of W1, the provisioning half of
+W2, all of §13.2 and §13.3, and W23 (production deploy). `README.md` ends with the
+exact ordered list of steps to take it live once the CLIs exist.
+
+## D1. `cacheComponents` is off
+
+The Next.js 16 scaffold enables `cacheComponents` and `partialPrefetching`. Both
+are set to `false` in `next.config.ts`. With Cache Components enabled, Next 16
+removes `export const dynamic` and `export const revalidate`, which §11.1 of the
+plan relies on for its per-route cache column (`no-store` for `/s/[id]`, static
+with `revalidate 3600` for `/` and `/demo`). Turning the flag off keeps the
+plan's cache model expressible as written. No `runtime` export is used anywhere;
+everything runs on the Node.js runtime, per §9.1.
