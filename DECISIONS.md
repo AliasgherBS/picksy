@@ -95,3 +95,51 @@ W11 places rate limiting after the vote page. Every POST route needs it the
 moment it exists, and retrofitting it to eleven handlers is worse than writing
 it once. `lib/ratelimit.ts` was written during W5 and applied as each route
 was added; W11 remains the item that proves it, in `test/ratelimit.test.ts`.
+
+## D8. The draft does not persist the vision copy
+
+`lib/client/draft.ts` saves everything about a compose draft except `aiUrl`,
+the 768 px data URL. Six of those is about 850 kB of a roughly 5 MB
+localStorage budget, and losing them costs nothing: after a refresh the AI
+routes fall back to the stored image URL, which they already accept.
+
+## D9. `voterId` is minted on the first vote, not the first visit
+
+§9.6 wants a `voterId` cookie so a repeat voter can change their pick. W8 says
+"set the cookie on first visit". Setting a cookie during a server render is not
+available in Next 16 outside route handlers and server actions, and the
+alternatives — proxy middleware, or a round trip from the client purely to be
+issued an identifier — both cost more than they are worth. Pixie instead mints
+the id inside `POST /api/session/[id]/vote` and attaches it to that response.
+Someone who only opens a link and looks is never given an identifier, which is
+also the better answer for §9.5.
+
+## D10. Compose is a list; the §8.2 grid is for choosers
+
+§8.2's card grid is specified for the people picking: it is the thing the OG
+image mirrors and the thing a chooser taps. Compose needs a title, a price and
+a note per option, and two 160 px columns on a 375 px phone cannot hold three
+inputs legibly. Compose therefore lays options out as rows — thumbnail, fields,
+controls — stacked on phone and roomier from 768 px. The §8.2 grid governs
+`/s/[id]`, `/demo` and the OG image, where it is specified.
+
+## D11. No "asked by" name
+
+The §8.3 wireframe shows "Asked by Sana". §9.3's `Session` type has no field
+for it and §6.2 rules out accounts, so there is nothing to put there and
+nowhere to keep it. The meta line shows the pick count and the date instead.
+
+## D12. The nickname placeholder comes from a fixed list
+
+§7.2 C4 wants the nickname field pre-filled with a friendly random name.
+`lib/client/names.ts` holds twelve, chosen at random in the browser. Nothing is
+derived from the person and nothing is stored; the field stays editable and
+optional.
+
+## D13. The demo photographs are drawn by a script
+
+`public/demo/*` is five PNGs produced by `scripts/make-demo-images.ts` through
+a small PNG encoder in `scripts/png.ts`. The repository must not carry a real
+person's photograph and must not fetch one during a build. Four single options
+and one counter shot holding four items, which is what the region demo needs.
+The outputs are committed so a clone needs no generation step.

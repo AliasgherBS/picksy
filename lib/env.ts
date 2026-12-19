@@ -84,6 +84,8 @@ export const env = {
   storeMode,
   blobMode,
   aiMode,
+  /** Node's own flag, read here so no other module touches process.env. */
+  isProduction: process.env.NODE_ENV === 'production',
   /** True when the whole app is running on local fallbacks. */
   allLocal: storeMode === 'memory' && blobMode === 'local' && aiMode === 'fixtures',
 } as const;

@@ -436,3 +436,406 @@ ul {
 
   .btn:active:not(:disabled) { transform: none; }
 }
+
+/* --- the option grid (§8.2) --------------------------------------------
+   Base is the auto rule; the table in §8.2 is exhaustive, so each count that
+   the auto rule gets wrong is named explicitly by `data-count`.
+   ------------------------------------------------------------------------ */
+
+.options {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* ≤ 479 px, phone portrait */
+@media (max-width: 479px) {
+  .options[data-count='1'],
+  .options[data-count='2'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 480–767 px, large phone and small tablet: always two */
+@media (min-width: 480px) and (max-width: 767px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 768–1023 px, tablet */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .options[data-count='3'],
+  .options[data-count='5'],
+  .options[data-count='6'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ≥ 1024 px, laptop */
+@media (min-width: 1024px) {
+  .options {
+    gap: var(--s-4);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .options[data-count='1'] {
+    grid-template-columns: minmax(0, 420px);
+    justify-content: center;
+  }
+  .options[data-count='2'] {
+    grid-template-columns: repeat(2, minmax(0, 420px));
+    justify-content: center;
+  }
+  .options[data-count='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --- one option card ---------------------------------------------------- */
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: border-color var(--dur-ring) ease-out,
+    box-shadow var(--dur-ring) ease-out, background var(--dur-ring) ease-out;
+}
+
+.option-chosen {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.option-hit {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  transition: transform var(--dur-press) ease-out;
+}
+
+button.option-hit:active { transform: scale(0.98); }
+
+.option-static { cursor: default; }
+
+.option-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--line);
+}
+
+.option-shot :global(img),
+.option-shot img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.option-badge {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-start: var(--s-2);
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: #fff;
+  font-size: var(--t-11);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(4px);
+}
+
+.option-tick {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-end: var(--s-2);
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: #fff;
+  animation: toast-in var(--dur-ring) ease-out;
+}
+
+.option-corner {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-end: var(--s-2);
+  z-index: 2;
+}
+
+.option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-3);
+}
+
+.option-title {
+  font-size: var(--t-15);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.option-price {
+  font-size: var(--t-13);
+  color: var(--ink-soft);
+}
+
+/* --- sticky action footer ----------------------------------------------- */
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+  border-top: 1px solid var(--line);
+  padding: var(--s-3) var(--s-4)
+    calc(var(--s-3) + env(safe-area-inset-bottom));
+}
+
+.dock-inner {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* --- compose (§7.1) ----------------------------------------------------- */
+
+.compose {
+  padding-block: var(--s-5) var(--s-6);
+  gap: var(--s-5);
+}
+
+.compose-head {
+  font-size: var(--t-24);
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: center;
+  padding: var(--s-7) var(--s-4);
+  border: 2px dashed var(--line);
+  border-radius: var(--r-card);
+  color: var(--ink-soft);
+  background: var(--card);
+}
+
+.drop-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.orow {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 44px;
+  gap: var(--s-3);
+  align-items: start;
+  padding: var(--s-3);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+  touch-action: pan-y;
+}
+
+.orow-lifted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+}
+
+.orow-shot {
+  position: relative;
+  width: 76px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-input);
+  overflow: hidden;
+  background: var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-faint);
+  cursor: grab;
+  touch-action: none;
+}
+
+.orow-shot img {
+  object-fit: cover;
+}
+
+.orow-index {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: #fff;
+  font-size: var(--t-11);
+  font-weight: 650;
+}
+
+.orow-failed {
+  color: var(--warn);
+  font-size: var(--t-20);
+  font-weight: 700;
+}
+
+.orow-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.orow-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--s-2);
+}
+
+.orow-retry {
+  color: var(--warn);
+  border-color: var(--warn);
+  align-self: flex-start;
+  text-align: left;
+}
+
+.orow-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.orow-move {
+  min-height: 32px;
+  min-width: 44px;
+  font-size: var(--t-15);
+}
+
+.orow-move:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+@media (min-width: 768px) {
+  .orow {
+    grid-template-columns: 96px minmax(0, 1fr) 44px;
+  }
+  .orow-shot {
+    width: 96px;
+  }
+}
+
+/* --- vote page (§7.2, §8.3) --------------------------------------------- */
+
+.votepage {
+  padding-block: var(--s-5) var(--s-6);
+  gap: var(--s-5);
+}
+
+.question {
+  font-size: var(--t-24);
+  max-width: 22ch;
+}
+
+.votefield {
+  display: contents;
+}
+
+.votefield[disabled] .option-hit {
+  cursor: default;
+}
+
+.tally {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-3) var(--s-3);
+}
+
+.tally-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.tally-fill {
+  display: block;
+  height: 100%;
+  background: var(--good);
+  border-radius: var(--r-pill);
+  transition: width var(--dur-bar) var(--ease-bar);
+}
+
+.option-chosen .tally-fill {
+  background: var(--accent);
+}
+
+.tally-count {
+  font-size: var(--t-13);
+  font-weight: 650;
+  min-width: 2ch;
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+@media (min-width: 1024px) {
+  .question {
+    font-size: var(--t-32);
+  }
+}
