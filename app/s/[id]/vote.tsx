@@ -1,0 +1,307 @@
+'use client';
+
+/**
+ * The voting island (§7.2).
+ *
+ * One tap chooses a card. A second tap on the same card un-chooses it. The
+ * pick is not sent until "Send my pick", so a mis-tap costs nothing, and a
+ * voter may change their mind until the session closes (§7.2 C6).
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { OptionCard } from '@/components/option-card';
+import { OptionGrid } from '@/components/option-grid';
+import { Field } from '@/components/field';
+import { Lock, Spinner } from '@/components/icons';
+import { useToast } from '@/components/toast';
+import { t } from '@/lib/language.ts';
+import type { Locale } from '@/lib/language.ts';
+import { friendlyName } from '@/lib/client/names.ts';
+import type { PublicSession, Tally, Vote } from '@/lib/types.ts';
+
+type Props = {
+  session: PublicSession;
+  initialTally: Tally;
+  yourVote: Vote | null;
+  owner: boolean;
+  ownerKey: string | null;
+  justCreated: boolean;
+};
+
+export function VoteIsland({
+  session,
+  initialTally,
+  yourVote,
+  owner,
+  ownerKey,
+  justCreated,
+}: Props) {
+  const toast = useToast();
+  const [locale, setLocale] = useState<Locale>(session.locale);
+  const [tally, setTally] = useState<Tally>(initialTally);
+  const [mine, setMine] = useState<Vote | null>(yourVote);
+  const [chosen, setChosen] = useState<string | null>(yourVote?.optionId ?? null);
+  const [reason, setReason] = useState(yourVote?.reason ?? '');
+  const [name, setName] = useState(yourVote?.name ?? '');
+  const [sending, setSending] = useState(false);
+  const [editing, setEditing] = useState(yourVote === null);
+
+  useEffect(() => {
+    if (!name) setName(friendlyName());
+    // Only ever fills an empty box, and only once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const closed = tally.closed || session.closedAt !== null;
+  const byId = useMemo(
+    () => new Map(tally.counts.map((entry) => [entry.optionId, entry.count])),
+    [tally],
+  );
+  const most = useMemo(
+    () => Math.max(1, ...tally.counts.map((entry) => entry.count)),
+    [tally],
+  );
+
+  const send = useCallback(async () => {
+    if (!chosen || sending || closed) return;
+    setSending(true);
+    try {
+      const response = await fetch(`/api/session/${session.id}/vote`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          optionId: chosen,
+          regionId: null,
+          name: name.trim() || null,
+          reason: reason.trim() || null,
+        }),
+      });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        toast(problem?.error?.message ?? t('err.generic', locale), 'warn');
+        return;
+      }
+      const sent = (await response.json()) as { tally: Tally; yourVote: Vote };
+      setTally(sent.tally);
+      setMine(sent.yourVote);
+      setEditing(false);
+    } catch {
+      toast(t('err.generic', locale), 'warn');
+    } finally {
+      setSending(false);
+    }
+  }, [chosen, closed, locale, name, reason, sending, session.id, toast]);
+
+  return (
+    <>
+      <header className="bar">
+        <div className="wrap row" style={{ justifyContent: 'space-between' }}>
+          <Link className="mark" href="/">
+            pixie
+          </Link>
+          <div className="row">
+            {closed ? (
+              <span className="pill">
+                <Lock size={14} /> {t('owner.closed', locale)}
+              </span>
+            ) : (
+              <span className="pill pill-live">
+                <span className="dot" /> LIVE
+              </span>
+            )}
+            <button
+              type="button"
+              className={locale === 'en' ? 'pill pill-live' : 'pill'}
+              aria-pressed={locale === 'en'}
+              onClick={() => setLocale('en')}
+            >
+              en
+            </button>
+            <button
+              type="button"
+              className={locale === 'ur' ? 'pill pill-live' : 'pill'}
+              aria-pressed={locale === 'ur'}
+              onClick={() => setLocale('ur')}
+            >
+              اردو
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="wrap stack votepage">
+        <div className="stack" style={{ gap: 'var(--s-1)' }}>
+          <h1 className={locale === 'ur' ? 'question ur' : 'question'}>
+            {session.question}
+          </h1>
+          <p className="small muted nums">
+            {tally.total === 0
+              ? t('result.none', locale)
+              : `${tally.total} ${tally.total === 1 ? 'pick' : 'picks'}`}
+            {' · '}
+            {new Date(session.createdAt).toLocaleDateString()}
+          </p>
+        </div>
+
+        {justCreated && owner ? (
+          <p className="panel small">
+            This is your link. Share it and the picks land here, live.
+          </p>
+        ) : null}
+
+        <fieldset className="votefield" disabled={closed}>
+          <legend className="sr-only">
+            {closed ? t('owner.closed', locale) : t('vote.prompt', locale)}
+          </legend>
+          <OptionGrid count={session.options.length}>
+            {session.options.map((option, index) => {
+              const count = byId.get(option.id) ?? 0;
+              return (
+                <OptionCard
+                  key={option.id}
+                  index={index}
+                  url={option.url}
+                  title={option.title}
+                  price={option.price}
+                  priority={index < 2}
+                  chosen={chosen === option.id}
+                  badge={index + 1}
+                  onChoose={
+                    closed
+                      ? undefined
+                      : () => {
+                          setChosen((current) =>
+                            current === option.id ? null : option.id,
+                          );
+                          setEditing(true);
+                        }
+                  }
+                  footer={
+                    <div className="tally">
+                      <div className="tally-bar">
+                        <span
+                          className="tally-fill"
+                          style={{ width: `${(count / most) * 100}%` }}
+                        />
+                      </div>
+                      <span className="tally-count nums">{count}</span>
+                    </div>
+                  }
+                />
+              );
+            })}
+          </OptionGrid>
+        </fieldset>
+
+        {!closed && editing ? (
+          <div className="panel stack">
+            <Field
+              label={t('vote.reason', locale)}
+              placeholder="suits the mehndi"
+              value={reason}
+              maxLength={120}
+              onChange={(event) => setReason(event.target.value)}
+            />
+            <Field
+              label={t('vote.name', locale)}
+              value={name}
+              maxLength={24}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </div>
+        ) : null}
+
+        {tally.reasons.length ? (
+          <section className="panel stack" style={{ gap: 'var(--s-2)' }}>
+            <h2 className="field-label">Reasons</h2>
+            <ul className="reasons">
+              {tally.reasons.map((line, index) => (
+                <li key={index} className="small">
+                  <span className="muted">{line.name ?? 'Someone'}</span>
+                  {' — '}
+                  {line.reason}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {owner ? (
+          <OwnerControls
+            sessionId={session.id}
+            ownerKey={ownerKey}
+            closed={closed}
+            locale={locale}
+          />
+        ) : null}
+      </main>
+
+      {!closed ? (
+        <div className="dock">
+          <div className="dock-inner">
+            {mine && !editing ? (
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <span className="small">{t('vote.sent', locale)}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setEditing(true)}
+                >
+                  {t('vote.change', locale)}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-big"
+                disabled={!chosen || sending}
+                onClick={() => void send()}
+              >
+                {sending ? <Spinner size={18} /> : null}
+                {t('vote.submit', locale)}
+              </button>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function OwnerControls({
+  sessionId,
+  ownerKey,
+  closed,
+  locale,
+}: {
+  sessionId: string;
+  ownerKey: string | null;
+  closed: boolean;
+  locale: Locale;
+}) {
+  const toast = useToast();
+  const [working, setWorking] = useState(false);
+
+  const close = async () => {
+    if (!ownerKey || working) return;
+    setWorking(true);
+    const response = await fetch(`/api/session/${sessionId}/close`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ownerKey }),
+    });
+    setWorking(false);
+    if (response.ok) window.location.reload();
+    else toast(t('err.generic', locale), 'warn');
+  };
+
+  return (
+    <div className="row" style={{ justifyContent: 'flex-end' }}>
+      {!closed ? (
+        <button type="button" className="btn" onClick={() => void close()} disabled={working}>
+          <Lock size={16} /> {t('owner.close', locale)}
+        </button>
+      ) : null}
+    </div>
+  );
+}
