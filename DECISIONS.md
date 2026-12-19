@@ -70,3 +70,28 @@ toggle in the sticky bar on chooser-facing pages, not as a routed locale: there
 is no `/ur` route, no middleware, no `lang` segment. The toggle is client state
 held in `localStorage`. A routed locale would double every page for copy that
 is one table deep.
+
+## D5. The vision copy travels as a data URL, not a second Blob object
+
+§10.3 requires the model to see a 768 px copy while Blob keeps the original.
+§11.2 defines `/api/options/describe` and `/api/options/regions` as taking
+`{ url }`. Rather than upload a second object per option — which would double
+the Blob count and leave orphans the session record cannot point at — the
+browser encodes the 768 px JPEG as a `data:` URL and sends that as `url`. It is
+still a URL, the request stays well inside the 4.5 MB body cap at roughly
+140 kB, and the stored `Option.url` remains the original. The two routes
+accept either an `https:` URL or a `data:image/*` URL and cap the latter.
+
+## D6. `lib/http.ts` and the shape of an API error
+
+§12 does not list a module for error responses, but §11.2 requires every error
+to be `{ error: { code, message } }` with a human-safe message. `lib/http.ts`
+is that one place, plus `callerIp`. Adding it beat repeating the literal in
+eleven routes.
+
+## D7. Rate limiting landed with the first route, not at W11
+
+W11 places rate limiting after the vote page. Every POST route needs it the
+moment it exists, and retrofitting it to eleven handlers is worse than writing
+it once. `lib/ratelimit.ts` was written during W5 and applied as each route
+was added; W11 remains the item that proves it, in `test/ratelimit.test.ts`.
