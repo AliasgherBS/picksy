@@ -816,8 +816,48 @@ button.option-hit:active { transform: scale(0.98); }
   transition: width var(--dur-bar) var(--ease-bar);
 }
 
+.tally-fill-leading {
+  background: var(--good);
+}
+
+.tally-fill-chosen,
 .option-chosen .tally-fill {
   background: var(--accent);
+}
+
+.tally-flash .tally-bar {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.strip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.strip-row {
+  display: grid;
+  grid-template-columns: minmax(0, 10ch) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.strip-label {
+  font-size: var(--t-13);
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strip .tally {
+  padding: 0;
 }
 
 .tally-count {

@@ -12,11 +12,13 @@ import Link from 'next/link';
 import { OptionCard } from '@/components/option-card';
 import { OptionGrid } from '@/components/option-grid';
 import { Field } from '@/components/field';
+import { TallyBar } from '@/components/tally-bars';
 import { Lock, Spinner } from '@/components/icons';
 import { useToast } from '@/components/toast';
 import { t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
 import { friendlyName } from '@/lib/client/names.ts';
+import { usePoll } from '@/lib/client/poll.ts';
 import type { PublicSession, Tally, Vote } from '@/lib/types.ts';
 
 type Props = {
@@ -38,7 +40,14 @@ export function VoteIsland({
 }: Props) {
   const toast = useToast();
   const [locale, setLocale] = useState<Locale>(session.locale);
-  const [tally, setTally] = useState<Tally>(initialTally);
+  // §9.7: poll every two seconds, back off when quiet, stop while hidden.
+  const {
+    data: tally,
+    set: setTally,
+    stopped,
+  } = usePoll<Tally>(`/api/session/${session.id}/tally`, initialTally, {
+    enabled: !initialTally.closed,
+  });
   const [mine, setMine] = useState<Vote | null>(yourVote);
   const [chosen, setChosen] = useState<string | null>(yourVote?.optionId ?? null);
   const [reason, setReason] = useState(yourVote?.reason ?? '');
@@ -53,6 +62,7 @@ export function VoteIsland({
   }, []);
 
   const closed = tally.closed || session.closedAt !== null;
+  const leaderCount = Math.max(0, ...tally.counts.map((entry) => entry.count));
   const byId = useMemo(
     () => new Map(tally.counts.map((entry) => [entry.optionId, entry.count])),
     [tally],
@@ -129,6 +139,12 @@ export function VoteIsland({
         </div>
       </header>
 
+      {stopped ? (
+        <p className="sr-only" role="status">
+          This session is no longer available.
+        </p>
+      ) : null}
+
       <main className="wrap stack votepage">
         <div className="stack" style={{ gap: 'var(--s-1)' }}>
           <h1 className={locale === 'ur' ? 'question ur' : 'question'}>
@@ -177,15 +193,13 @@ export function VoteIsland({
                         }
                   }
                   footer={
-                    <div className="tally">
-                      <div className="tally-bar">
-                        <span
-                          className="tally-fill"
-                          style={{ width: `${(count / most) * 100}%` }}
-                        />
-                      </div>
-                      <span className="tally-count nums">{count}</span>
-                    </div>
+                    <TallyBar
+                      count={count}
+                      most={most}
+                      chosen={chosen === option.id}
+                      leading={count > 0 && count === leaderCount}
+                      label={option.title ?? `Option ${index + 1}`}
+                    />
                   }
                 />
               );
