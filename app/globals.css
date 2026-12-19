@@ -879,3 +879,56 @@ button.option-hit:active { transform: scale(0.98); }
     font-size: var(--t-32);
   }
 }
+
+/* --- share sheet (§W10) -------------------------------------------------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  animation: toast-in 160ms ease-out;
+}
+
+.sheet {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  background: var(--card);
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  padding: var(--s-5) var(--s-4)
+    calc(var(--s-5) + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+}
+
+.sheet-link {
+  flex-wrap: nowrap;
+}
+
+.sheet-link .input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .sheet-backdrop {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: var(--r-card);
+    padding-bottom: var(--s-5);
+  }
+}
+
+.owner-controls {
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+
+.owner-controls .btn {
+  text-decoration: none;
+}

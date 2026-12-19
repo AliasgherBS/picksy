@@ -13,7 +13,8 @@ import { OptionCard } from '@/components/option-card';
 import { OptionGrid } from '@/components/option-grid';
 import { Field } from '@/components/field';
 import { TallyBar } from '@/components/tally-bars';
-import { Lock, Spinner } from '@/components/icons';
+import { Lock, Share, Spinner } from '@/components/icons';
+import { ShareSheet } from '@/components/share-sheet';
 import { useToast } from '@/components/toast';
 import { t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
@@ -54,6 +55,7 @@ export function VoteIsland({
   const [name, setName] = useState(yourVote?.name ?? '');
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(yourVote === null);
+  const [sharing, setSharing] = useState(justCreated && owner);
 
   useEffect(() => {
     if (!name) setName(friendlyName());
@@ -159,10 +161,19 @@ export function VoteIsland({
           </p>
         </div>
 
-        {justCreated && owner ? (
-          <p className="panel small">
-            This is your link. Share it and the picks land here, live.
-          </p>
+        {owner ? (
+          <div className="panel row" style={{ justifyContent: 'space-between' }}>
+            <span className="small muted">
+              This is your link. Share it and the picks land here, live.
+            </span>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setSharing(true)}
+            >
+              <Share size={18} /> {t('share.title', locale)}
+            </button>
+          </div>
         ) : null}
 
         <fieldset className="votefield" disabled={closed}>
@@ -250,6 +261,14 @@ export function VoteIsland({
         ) : null}
       </main>
 
+      <ShareSheet
+        sessionId={session.id}
+        question={session.question}
+        locale={locale}
+        open={sharing}
+        onClose={() => setSharing(false)}
+      />
+
       {!closed ? (
         <div className="dock">
           <div className="dock-inner">
@@ -296,6 +315,8 @@ function OwnerControls({
   const toast = useToast();
   const [working, setWorking] = useState(false);
 
+  const [confirming, setConfirming] = useState(false);
+
   const close = async () => {
     if (!ownerKey || working) return;
     setWorking(true);
@@ -309,13 +330,61 @@ function OwnerControls({
     else toast(t('err.generic', locale), 'warn');
   };
 
+  const remove = async () => {
+    if (!ownerKey || working) return;
+    setWorking(true);
+    const response = await fetch(`/api/session/${sessionId}`, {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ownerKey }),
+    });
+    setWorking(false);
+    if (response.ok) window.location.assign('/');
+    else toast(t('err.generic', locale), 'warn');
+  };
+
   return (
-    <div className="row" style={{ justifyContent: 'flex-end' }}>
+    <div className="row owner-controls">
+      {!closed ? (
+        <a className="btn" href={`/s/${sessionId}/result`}>
+          See the verdict
+        </a>
+      ) : (
+        <a className="btn btn-primary" href={`/s/${sessionId}/result`}>
+          See the verdict
+        </a>
+      )}
       {!closed ? (
         <button type="button" className="btn" onClick={() => void close()} disabled={working}>
           <Lock size={16} /> {t('owner.close', locale)}
         </button>
       ) : null}
+      {confirming ? (
+        <>
+          <span className="small muted">
+            Delete this and its photos, for good?
+          </span>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => void remove()}
+            disabled={working}
+          >
+            Yes, delete
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => setConfirming(false)}>
+            Keep it
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-quiet btn-danger"
+          onClick={() => setConfirming(true)}
+        >
+          {t('owner.delete', locale)}
+        </button>
+      )}
     </div>
   );
 }
