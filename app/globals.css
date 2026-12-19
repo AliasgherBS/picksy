@@ -932,3 +932,154 @@ button.option-hit:active { transform: scale(0.98); }
 .owner-controls .btn {
   text-decoration: none;
 }
+
+/* --- region editor (§5.1, §7.1 P7, §8.3) -------------------------------- */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  background: var(--ink);
+  color: var(--paper);
+  padding: calc(var(--s-2) + env(safe-area-inset-top)) var(--s-4)
+    calc(var(--s-3) + env(safe-area-inset-bottom));
+}
+
+.editor-top,
+.editor-bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 0 0 auto;
+}
+
+.editor-top {
+  justify-content: space-between;
+}
+
+.editor-bottom {
+  justify-content: flex-end;
+}
+
+.editor .btn-quiet {
+  color: var(--paper);
+}
+
+.editor .btn-quiet:hover {
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
+}
+
+.editor .muted {
+  color: color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+/* The 16 px inset of §8.3 comes from the editor's own padding. */
+.editor-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sized to the photograph in JS, so frame coordinates are image coordinates. */
+.editor-frame {
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+  background: #000;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.editor-frame img {
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.region {
+  position: absolute;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.region-placed {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  animation: toast-in var(--dur-ring) ease-out;
+}
+
+.region-drawing {
+  border: 2px solid var(--paper);
+  background: color-mix(in srgb, var(--paper) 14%, transparent);
+}
+
+.region-suggested {
+  border: 2px dashed var(--paper);
+  background: color-mix(in srgb, var(--paper) 10%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper);
+  padding: 0;
+}
+
+.region-suggest-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.region-number {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  min-width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px 0 6px 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--t-11);
+  font-weight: 650;
+}
+
+.region-remove {
+  position: absolute;
+  right: -11px;
+  top: -11px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.editor-hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-4);
+  transform: translateX(-50%);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  color: var(--paper);
+  font-size: var(--t-13);
+  white-space: nowrap;
+  animation: toast-in 240ms ease-out;
+}

@@ -143,3 +143,29 @@ a small PNG encoder in `scripts/png.ts`. The repository must not carry a real
 person's photograph and must not fetch one during a build. Four single options
 and one counter shot holding four items, which is what the region demo needs.
 The outputs are committed so a clone needs no generation step.
+
+## D14. A tap in the region editor becomes a box, not a point
+
+§9.3's `Region` is a rectangle: `x, y, w, h`. §7.1 P7 offers the picker a pin
+*or* a box. Rather than carry two shapes, a tap places a box 20% × 16% of the
+image centred on the point — big enough to be a confident target on a phone,
+small enough that four fit on a counter shot. A drag still draws the exact
+rectangle. The stored shape is one thing, so voting, tallying and the overlay
+each have one case to handle.
+
+## D15. The region editor measures its own frame
+
+Letting CSS letterbox the photograph with `object-fit: contain` would mean the
+frame's coordinates and the image's coordinates differ by the letterbox, and
+every region would land wrong by that offset. The editor instead measures the
+stage with a `ResizeObserver` and sizes the frame to the photograph's own
+aspect ratio, so a frame coordinate *is* an image coordinate. That is what
+makes a region mean the same thing on a 360 px phone and a 1440 px laptop.
+
+## D16. "Mark them" is offered on every photo
+
+§7.1 P6 shows the prompt when a photo "appears to contain several items",
+which is a vision call. Pixie shows the prompt on every uploaded option
+instead: it is one quiet pill, it costs nothing, and it works with the
+assistant switched off, which §10.3 requires of every path. The model's
+contribution (W17) is the *suggested boxes* inside the editor, on demand.

@@ -11,7 +11,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import NextImage from 'next/image';
-import { Camera, Image as ImageIcon, Plus, Spinner, X } from '@/components/icons';
+import { Camera, Image as ImageIcon, Pin, Plus, Spinner, X } from '@/components/icons';
+import { RegionEditor } from '@/components/region-editor';
 import { useToast } from '@/components/toast';
 import { Field } from '@/components/field';
 import { t } from '@/lib/language.ts';
@@ -31,6 +32,7 @@ import {
   saveDraft,
 } from '@/lib/client/draft.ts';
 import type { Draft, DraftOption } from '@/lib/client/draft.ts';
+import type { Region } from '@/lib/types.ts';
 
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 6;
@@ -48,6 +50,7 @@ export function Compose({ uploadMode }: Props) {
   const [restored, setRestored] = useState(false);
   const [busy, setBusy] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [marking, setMarking] = useState<string | null>(null);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -401,6 +404,19 @@ export function Compose({ uploadMode }: Props) {
                       >
                         {option.failed} Retry
                       </button>
+                    ) : option.url ? (
+                      <button
+                        type="button"
+                        className={
+                          option.regions.length ? 'pill pill-live' : 'pill'
+                        }
+                        onClick={() => setMarking(option.localId)}
+                      >
+                        <Pin size={14} />
+                        {option.regions.length
+                          ? `${option.regions.length} marked`
+                          : t('compose.regions', draft.locale)}
+                      </button>
                     ) : null}
                   </div>
 
@@ -487,6 +503,27 @@ export function Compose({ uploadMode }: Props) {
           </fieldset>
         </div>
       </main>
+
+      {marking
+        ? (() => {
+            const option = draft.options.find((one) => one.localId === marking);
+            if (!option?.url) return null;
+            const index = draft.options.indexOf(option);
+            return (
+              <RegionEditor
+                url={option.url}
+                width={option.width}
+                height={option.height}
+                regions={option.regions}
+                optionLabel={option.title.trim() || `Option ${index + 1}`}
+                onChange={(regions: Region[]) =>
+                  patchOption(option.localId, { regions })
+                }
+                onDone={() => setMarking(null)}
+              />
+            );
+          })()
+        : null}
 
       <div className="dock">
         <div className="dock-inner">
