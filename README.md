@@ -179,39 +179,19 @@ counter and every deploy resets them. Both become app-wide the moment Upstash
 is provisioned; until then the provider's own spend limit is the real
 backstop.
 
-### The one thing still missing: Redis
+### The session store
 
-`/api/health` on the deployment reports `"store":"memory"`, and an in-memory
-store cannot work on Vercel. Next puts pages and route handlers in separate
-functions, each with its own memory, so a session created by one is invisible
-to the other. Measured on the live deployment, same session, seconds apart:
-`GET /api/session/<id>` answered 200 three times out of three while
-`GET /s/<id>` answered 404 four times out of four.
+Upstash Redis on its free tier, created directly at console.upstash.com
+rather than through Vercel's marketplace integration, which no longer offers
+a free plan (DECISIONS.md D41). Free tier is 500K commands a month and 250 MB;
+Picksy uses a few thousand commands for a demo.
 
-Provisioning Upstash needs one browser click from the account owner, because
-Vercel will not accept marketplace terms from a CLI:
+Two variables, both already what `lib/env.ts` reads:
 
-```powershell
-npx -y vercel@latest integration add upstash/upstash-kv --non-interactive --name picksy-redis --billing-plan free
-```
+    UPSTASH_REDIS_REST_URL
+    UPSTASH_REDIS_REST_TOKEN
 
-It answers `integration_terms_acceptance_required` with a `verification_uri`.
-Once the terms are accepted, re-run that same command, then redeploy. The
-store adapter needs no code change: `lib/env.ts` switches to Upstash the
-moment `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` exist.
-
-### After that
-
-1. Redeploy and confirm `/api/health` reports `"store":"upstash"`.
-2. Seed the sample session against the real store so `/demo` is instant:
-   ```powershell
-   npm run seed:demo
-   ```
-3. Walk the §15.2 checklist in PLAN.md on a real phone, on mobile data:
-   compose with six camera photos, compose by voice, compose with the
-   microphone blocked, vote from three devices, mark four regions in one
-   photo, paste the link into WhatsApp and check the preview, close the
-   session, delete it.
-4. Deployments now come from GitHub: pushing to `master` builds production,
-   and any other branch gets a preview URL. To deploy from the working tree
-   instead, `npx vercel --prod --yes` still works and bypasses git entirely.
+Without them the app falls back to an in-memory store, which is fine for
+`npm run dev` and useless in production: pages and route handlers run in
+separate serverless instances, so a session written by one is invisible to
+the other and every share link 404s.

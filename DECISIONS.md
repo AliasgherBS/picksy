@@ -595,3 +595,34 @@ decision. Corrected above against a single fixed configuration.
 
 From the One of Us Is AI session, which hit it from the other direction: a
 throttled provider spending its whole slice asleep.
+
+## D41. The session store, and why it is not the Vercel integration
+
+Picksy's sessions now live in Upstash Redis, created directly at
+console.upstash.com rather than through Vercel's marketplace integration.
+
+The integration was the plan, and §13.2 still says so. When the terms were
+finally accepted it turned out the product no longer offers a free plan: the
+only options are Pay As You Go at $0.2 per 100K commands and fixed plans from
+$10 a month, both requiring a payment method on the account. Upstash's own
+free tier is unchanged — 500K commands a month, 250 MB, one database per
+account, no card — and Picksy would use a few thousand commands for a demo.
+Attaching a billing subscription to someone's account to avoid two minutes of
+setup is the wrong trade, so the database is Upstash's own.
+
+Free tier, AWS, `us-east-1`. The region is chosen to sit beside the
+functions, not beside the user: every read and write happens inside a Vercel
+function in `iad1`, and the Blob store is in `iad1` too, so a database in
+Mumbai would have put an ocean inside every request.
+
+One consequence worth recording, from the One of Us Is AI session, which took
+the integration route. **The Vercel integration sets `KV_REST_API_URL` and
+`KV_REST_API_TOKEN`, not the `UPSTASH_REDIS_REST_*` names in Upstash's own
+documentation.** An app reading the documented names would have found nothing
+and fallen silently back to memory — a correctly provisioned store failing
+exactly like no store at all. Going direct avoids that entirely, since the
+console hands out the documented names, which are the ones `lib/env.ts` has
+always read.
+
+With this, D38's ceiling and §11.3's window stop being per-instance and
+become what they claim to be.
