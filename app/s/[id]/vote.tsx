@@ -15,12 +15,14 @@ import { Field } from '@/components/field';
 import { TallyBar } from '@/components/tally-bars';
 import { Lock, Share, Spinner } from '@/components/icons';
 import { ShareSheet } from '@/components/share-sheet';
+import { RegionOverlay } from '@/components/region-overlay';
+import { Pin } from '@/components/icons';
 import { useToast } from '@/components/toast';
 import { t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
 import { friendlyName } from '@/lib/client/names.ts';
 import { usePoll } from '@/lib/client/poll.ts';
-import type { PublicSession, Tally, Vote } from '@/lib/types.ts';
+import type { Option, PublicSession, Tally, Vote } from '@/lib/types.ts';
 
 type Props = {
   session: PublicSession;
@@ -56,6 +58,10 @@ export function VoteIsland({
   const [sending, setSending] = useState(false);
   const [editing, setEditing] = useState(yourVote === null);
   const [sharing, setSharing] = useState(justCreated && owner);
+  const [chosenRegion, setChosenRegion] = useState<string | null>(
+    yourVote?.regionId ?? null,
+  );
+  const [zoomed, setZoomed] = useState<Option | null>(null);
 
   useEffect(() => {
     if (!name) setName(friendlyName());
@@ -73,6 +79,13 @@ export function VoteIsland({
     () => Math.max(1, ...tally.counts.map((entry) => entry.count)),
     [tally],
   );
+  const regionCounts = useMemo(() => {
+    const byRegion: Record<string, number> = {};
+    for (const entry of tally.counts) {
+      for (const region of entry.regions) byRegion[region.regionId] = region.count;
+    }
+    return byRegion;
+  }, [tally]);
 
   const send = useCallback(async () => {
     if (!chosen || sending || closed) return;
@@ -83,7 +96,7 @@ export function VoteIsland({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           optionId: chosen,
-          regionId: null,
+          regionId: chosenRegion,
           name: name.trim() || null,
           reason: reason.trim() || null,
         }),
@@ -102,7 +115,7 @@ export function VoteIsland({
     } finally {
       setSending(false);
     }
-  }, [chosen, closed, locale, name, reason, sending, session.id, toast]);
+  }, [chosen, chosenRegion, closed, locale, name, reason, sending, session.id, toast]);
 
   return (
     <>
@@ -192,18 +205,52 @@ export function VoteIsland({
                   price={option.price}
                   priority={index < 2}
                   chosen={chosen === option.id}
-                  badge={index + 1}
                   onChoose={
                     closed
-                      ? undefined
+                      ? option.regions.length
+                        ? () => setZoomed(option)
+                        : undefined
                       : () => {
+                          // A photo holding several items cannot be answered
+                          // by tapping the card: open it and ask which one.
+                          if (option.regions.length) {
+                            setZoomed(option);
+                            return;
+                          }
                           setChosen((current) =>
                             current === option.id ? null : option.id,
                           );
+                          setChosenRegion(null);
                           setEditing(true);
                         }
                   }
+                  badge={
+                    option.regions.length ? (
+                      <span className="option-regions">
+                        <Pin size={12} /> {option.regions.length}
+                      </span>
+                    ) : (
+                      index + 1
+                    )
+                  }
                   footer={
+                    <>
+                    {chosen === option.id && chosenRegion ? (
+                      <p className="region-pick">
+                        <span>
+                          {t('vote.region', locale)}: #
+                          {option.regions.findIndex((r) => r.id === chosenRegion) + 1}
+                        </span>
+                        <button
+                          type="button"
+                          className="btn btn-quiet"
+                          style={{ minHeight: 32 }}
+                          onClick={() => setZoomed(option)}
+                        >
+                          Change
+                        </button>
+                      </p>
+                    ) : null}
                     <TallyBar
                       count={count}
                       most={most}
@@ -211,6 +258,7 @@ export function VoteIsland({
                       leading={count > 0 && count === leaderCount}
                       label={option.title ?? `Option ${index + 1}`}
                     />
+                    </>
                   }
                 />
               );
@@ -260,6 +308,24 @@ export function VoteIsland({
           />
         ) : null}
       </main>
+
+      {zoomed ? (
+        <RegionOverlay
+          option={zoomed}
+          index={session.options.indexOf(zoomed)}
+          counts={regionCounts}
+          chosenRegionId={chosen === zoomed.id ? chosenRegion : null}
+          locale={locale}
+          disabled={closed}
+          onPick={(regionId) => {
+            setChosen(zoomed.id);
+            setChosenRegion(regionId);
+            setEditing(true);
+            setZoomed(null);
+          }}
+          onClose={() => setZoomed(null)}
+        />
+      ) : null}
 
       <ShareSheet
         sessionId={session.id}
