@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function NewSessionPage() {
-  return <Compose uploadMode={env.blobMode} assistant={env.aiMode} />;
+  return <Compose uploadMode={env.blobMode} assistant={env.aiMode === 'fixtures' ? 'fixtures' : 'live'} />;
 }

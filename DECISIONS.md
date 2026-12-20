@@ -323,3 +323,72 @@ regenerated.
 
 Nothing deployed exists, so changing the cookie name and the storage keys
 costs nobody a vote or a draft.
+
+## D32. Free providers first, paid last, fixtures only when there is nothing
+
+Ali supplied three AI credentials and one instruction about them: use the free
+tier first, because the OpenAI balance is about two dollars, the OpenRouter
+allowance is under a dollar, and the Gemini key has no credit attached at all.
+
+So `callStage()` is no longer a call to one provider. It is a ladder, built in
+`lib/env.ts` from whichever keys are present and tried in order:
+
+1. **Gemini** (`GEMINI_API_KEY`) — the roomiest free tier, and the only rung
+   that can do all four stages including audio.
+2. **OpenRouter** (`OPENROUTER_API_KEY`) — free models only, every id on this
+   rung ends in `:free`. Capped at 50 calls a day across everything that uses
+   the key.
+3. **OpenAI** (`OPENAI_API_KEY`) — real money, so it is only ever reached when
+   both free rungs have failed on the same request.
+
+Below the ladder sit the fixtures, unchanged: no keys at all still means a
+fully working app (D0).
+
+A rung that throws, or answers with something the schema refuses, hands on to
+the next rung rather than failing the request. The stage spends one unit of
+the §11.3 daily quota however many rungs it takes, because which provider
+answered is the app's business and not the caller's. `PICKSY_PAID_FALLBACK=0`
+removes the paid rung entirely.
+
+`npm run ai:check` asks each rung the same question with the other providers'
+keys hidden, so a rung that has quietly stopped working cannot hide behind the
+one below it.
+
+## D33. The paid rung runs cheap models, not the ones in the plan
+
+PLAN.md §10.2 names `gpt-6.1-terra` and `gpt-6-luna`. Both ids are real and
+this key can reach them, but they are now the last resort on a balance of
+about two dollars, and a last resort that empties the account is not one. The
+OpenAI rung runs `gpt-4o-mini` for every stage and `gpt-4o-mini-transcribe`
+for audio. Measured on this build, a describe call costs a fraction of a cent
+and came back in 2.4 s with a usable answer.
+
+For the same reason the §10.3 output caps now only bind the paid rung. The
+free rungs get a far larger budget — six times for Gemini, twenty-four for
+OpenRouter — because both of them reason before they answer, and a cap of 120
+tokens buys a thoughtful silence instead of a result.
+
+## D34. Each rung may try more than one model
+
+A free OpenRouter model is a shared pool. Measured within ten minutes on the
+same afternoon: `google/gemma-4-31b-it:free` returned 429 "temporarily
+rate-limited upstream", and `nvidia/nemotron-3.5-super-vl:free` returned 503
+"content safety screening is temporarily unavailable" for an image — while
+the same model answered a text-only question with valid JSON.
+
+So a rung holds a list of model ids, not one, and works down it before the
+ladder moves to the next provider. Gemini and OpenAI list one each; OpenRouter
+lists three. The whole ladder was exercised with the Gemini key deliberately
+broken: `gemini` failed in 0.4 s, three OpenRouter models failed in turn, and
+OpenAI answered — one request, five attempts, a result.
+
+## D35. Local photographs are inlined before they are sent
+
+`imageInputOrNull` makes a stored photograph absolute so a provider could
+fetch it. On this machine that address is `http://localhost:3000`, which no
+provider can reach, so with real keys every vision stage would have failed on
+a locally uploaded photograph while working perfectly on a Blob URL.
+
+`modelImage()` in `lib/ai-input.ts` reads a local file off the disk and sends
+it as a data URL instead. A Blob URL and a data URL pass through untouched, so
+the deployed path is unchanged.

@@ -9,9 +9,11 @@
     "lint": "eslint",
     "test": "node --experimental-strip-types --test test/*.test.ts",
     "seed:demo": "node --experimental-strip-types scripts/seed-demo.ts",
-    "make:icons": "node --experimental-strip-types scripts/make-icons.ts"
+    "make:icons": "node --experimental-strip-types scripts/make-icons.ts",
+    "ai:check": "node --experimental-strip-types scripts/ai-check.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.146",
     "@ai-sdk/openai": "^4.0.141",
     "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^3.0.0",

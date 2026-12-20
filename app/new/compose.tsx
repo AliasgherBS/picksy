@@ -39,7 +39,7 @@ import type { Region } from '@/lib/types.ts';
 
 import { MAX_OPTIONS, MIN_OPTIONS } from '@/lib/limits.ts';
 
-type Props = { uploadMode: UploadMode; assistant: 'openai' | 'fixtures' };
+type Props = { uploadMode: UploadMode; assistant: 'live' | 'fixtures' };
 
 let localCounter = 0;
 const nextLocalId = () => `o${++localCounter}-${Date.now().toString(36)}`;

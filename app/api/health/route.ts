@@ -25,5 +25,7 @@ export async function GET() {
     store: env.storeMode,
     blob: env.blobMode,
     ai: env.aiMode,
+    // Who would be asked, in order, if a stage ran right now.
+    aiLadder: env.aiLadder,
   });
 }

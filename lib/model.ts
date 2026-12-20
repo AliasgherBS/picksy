@@ -9,9 +9,12 @@
  * half an answer.** Every caller gets either schema-valid data or a reason to
  * fall back to the manual path (§10.3).
  */
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
 import { generateObject, transcribe } from 'ai';
+import { modelImage } from './ai-input.ts';
 import { env } from './env.ts';
+import type { AiProvider } from './env.ts';
 import { spendAiCall } from './ratelimit.ts';
 import {
   DESCRIBE_PROMPT,
@@ -37,17 +40,48 @@ import {
 } from './fixtures.ts';
 
 /**
- * §10.2. Both ids resolve in the installed provider catalogue; the live probe
- * is not possible without a key on this build (DECISIONS.md D17).
+ * One row per provider on the ladder (§10.2, DECISIONS.md D32). `careful` does
+ * the spatial work — finding the things inside a photograph — and `fast` does
+ * the rest. `transcribe` is null where the provider has no audio endpoint.
+ *
+ * The paid row is deliberately not the plan's `gpt-6.1-terra` / `gpt-6-luna`:
+ * it is only ever reached when both free rungs have failed, and when it is
+ * reached it should cost as little as possible (DECISIONS.md D33).
  */
-export const MODELS = {
-  /** Extraction-grade work. */
-  terra: 'gpt-6.1-terra',
-  /** Everything else. */
-  luna: 'gpt-6-luna',
-  /** The cheapest listed transcription model. */
-  transcribe: 'gpt-4o-mini-transcribe',
-} as const;
+export const MODELS: Record<
+  AiProvider,
+  {
+    fast: readonly string[];
+    careful: readonly string[];
+    transcribe: string | null;
+  }
+> = {
+  gemini: {
+    fast: ['gemini-flash-lite-latest'],
+    careful: ['gemini-flash-latest'],
+    transcribe: 'gemini-3.5-transcribe',
+  },
+  openrouter: {
+    // More than one, because a free model is a shared pool: on any given
+    // afternoon one of these is rate-limited upstream or has its safety
+    // screener down, and the next one answers.
+    fast: [
+      'nvidia/nemotron-3.5-super-vl:free',
+      'google/gemma-4-31b-it:free',
+      'google/gemma-4-26b-a4b-it:free',
+    ],
+    careful: [
+      'nvidia/nemotron-3.5-super-vl:free',
+      'google/gemma-4-31b-it:free',
+    ],
+    transcribe: null,
+  },
+  openai: {
+    fast: ['gpt-4o-mini'],
+    careful: ['gpt-4o-mini'],
+    transcribe: 'gpt-4o-mini-transcribe',
+  },
+};
 
 /** §10.3, as one constant object. */
 export const MAX_OUT = {
@@ -71,7 +105,7 @@ export type StageOutput = {
 };
 
 export type StageResult<S extends Stage> =
-  | { ok: true; data: StageOutput[S]; source: 'model' | 'fixtures' }
+  | { ok: true; data: StageOutput[S]; source: AiProvider | 'fixtures' }
   /** Over the daily quota: degrade to manual entry, never an error (§10.3). */
   | { ok: false; reason: 'quota' }
   /** The model answered with something the schema refuses (§10.4 rule 1). */
@@ -79,14 +113,49 @@ export type StageResult<S extends Stage> =
   /** The provider is down, slow or over budget. */
   | { ok: false; reason: 'provider' };
 
-const STAGE_MODEL: Record<Stage, string> = {
-  structure: MODELS.luna,
-  describe: MODELS.luna,
-  regions: MODELS.terra,
+const STAGE_SLOT: Record<Stage, 'fast' | 'careful'> = {
+  structure: 'fast',
+  describe: 'fast',
+  regions: 'careful',
 };
 
-function provider() {
-  return createOpenAI({ apiKey: env.openaiApiKey });
+/** Every model id this rung may try for this stage, in order. */
+function modelIds(which: AiProvider, stage: Stage): readonly string[] {
+  return MODELS[which][STAGE_SLOT[stage]];
+}
+
+function languageModel(which: AiProvider, id: string) {
+  if (which === 'gemini') {
+    return createGoogleGenerativeAI({ apiKey: env.geminiApiKey })(id);
+  }
+  if (which === 'openrouter') {
+    // OpenRouter speaks the OpenAI chat API, and only that one: `.chat()`
+    // keeps the SDK off the Responses endpoint, which OpenRouter has not got.
+    return createOpenAI({
+      apiKey: env.openrouterApiKey,
+      baseURL: 'https://openrouter.ai/api/v1',
+    }).chat(id);
+  }
+  return createOpenAI({ apiKey: env.openaiApiKey })(id);
+}
+
+/**
+ * The free rungs cost nothing per token, so the §10.3 cap is there to stop a
+ * runaway, not to save money; Gemini also spends output tokens on thinking
+ * before it writes anything. Paid calls keep the plan's tight cap.
+ */
+function outputCap(which: AiProvider, stage: Stage) {
+  // Paid keeps the plan's tight cap. The free rungs are capped only to stop a
+  // runaway, and generously, because both of them reason before they answer
+  // and a short budget buys a thoughtful silence instead of a result.
+  if (which === 'openai') return MAX_OUT[stage];
+  return MAX_OUT[stage] * (which === 'openrouter' ? 24 : 6);
+}
+
+/** Thinking off: these are extraction tasks, and it only eats the cap. */
+function providerTuning(which: AiProvider) {
+  if (which !== 'gemini') return undefined;
+  return { google: { thinkingConfig: { thinkingLevel: 'minimal' as const } } };
 }
 
 /** §10.3: the model always sees a small image, and always at low detail. */
@@ -116,21 +185,22 @@ function fixtureFor<S extends Stage>(
   }
 }
 
-function messagesFor<S extends Stage>(stage: S, input: StageInput[S]) {
+async function messagesFor<S extends Stage>(stage: S, input: StageInput[S]) {
   if (stage === 'structure') {
     const typed = input as StageInput['structure'];
+    const images = await Promise.all(typed.images.map(modelImage));
     return {
       system: structurePrompt(typed.optionCount),
       content: [
         { type: 'text' as const, text: `Transcript: ${typed.transcript}` },
-        ...typed.images.map(imagePart),
+        ...images.map(imagePart),
       ],
     };
   }
   const typed = input as StageInput['describe'];
   return {
     system: stage === 'describe' ? DESCRIBE_PROMPT : REGIONS_PROMPT,
-    content: [imagePart(typed.url)],
+    content: [imagePart(await modelImage(typed.url))],
   };
 }
 
@@ -150,45 +220,71 @@ export async function callStage<S extends Stage>(
   options: { ip: string } = { ip: '127.0.0.1' },
 ): Promise<StageResult<S>> {
   // Fixtures cost nothing, so they do not spend anyone's quota.
-  if (env.aiMode === 'fixtures') {
+  if (env.aiLadder.length === 0) {
     return { ok: true, data: fixtureFor(stage, input), source: 'fixtures' };
   }
 
+  // One stage is one call against the quota however many rungs it takes:
+  // which provider answered is the app's problem, not the caller's.
   const quota = await spendAiCall(options.ip);
   if (!quota.allowed) return { ok: false, reason: 'quota' };
 
-  const started = Date.now();
-  try {
-    const { system, content } = messagesFor(stage, input);
-    const result = await generateObject({
-      model: provider()(STAGE_MODEL[stage]),
-      schema: schemaFor(stage),
-      maxOutputTokens: MAX_OUT[stage],
-      system,
-      messages: [{ role: 'user', content }],
-    });
+  const { system, content } = await messagesFor(stage, input);
+  const schema = schemaFor(stage);
+  let reason: 'schema' | 'provider' = 'provider';
 
-    // §10.4 rule 1: never trust the shape, even from a structured call.
-    const parsed = schemaFor(stage).safeParse(result.object);
-    if (!parsed.success) return { ok: false, reason: 'schema' };
+  const attempts = env.aiLadder.flatMap((which) =>
+    modelIds(which, stage).map((id) => ({ which, id })),
+  );
 
-    let data = parsed.data as StageOutput[S];
-    if (stage === 'regions') {
-      const typed = data as RegionsOutput;
-      data = { regions: insideTheFrame(typed.regions) } as StageOutput[S];
+  for (const { which, id } of attempts) {
+    const started = Date.now();
+    try {
+      const result = await generateObject({
+        model: languageModel(which, id),
+        schema,
+        maxOutputTokens: outputCap(which, stage),
+        system,
+        messages: [{ role: 'user', content }],
+        ...(providerTuning(which)
+          ? { providerOptions: providerTuning(which) }
+          : {}),
+      });
+
+      // §10.4 rule 1: never trust the shape, even from a structured call.
+      const parsed = schema.safeParse(result.object);
+      if (!parsed.success) {
+        // A provider that cannot hold the shape is not a dead provider, so
+        // the next rung still gets its turn; only the last word is reported.
+        reason = 'schema';
+        console.info(`picksy stage=${stage} via=${which} off-schema`);
+        continue;
+      }
+
+      let data = parsed.data as StageOutput[S];
+      if (stage === 'regions') {
+        const typed = data as RegionsOutput;
+        data = { regions: insideTheFrame(typed.regions) } as StageOutput[S];
+      }
+
+      // §9.5: stage, provider and timing only. Never the transcript, never a URL.
+      console.info(
+        `picksy stage=${stage} via=${which} ms=${Date.now() - started}`,
+      );
+      return { ok: true, data, source: which };
+    } catch {
+      reason = 'provider';
+      console.info(
+        `picksy stage=${stage} via=${which} failed ms=${Date.now() - started}`,
+      );
     }
-
-    // §9.5: stage and timing only. Never the transcript, never a URL.
-    console.info(`picksy stage=${stage} ms=${Date.now() - started}`);
-    return { ok: true, data, source: 'model' };
-  } catch {
-    console.info(`picksy stage=${stage} failed ms=${Date.now() - started}`);
-    return { ok: false, reason: 'provider' };
   }
+
+  return { ok: false, reason };
 }
 
 export type TranscribeResult =
-  | { ok: true; text: string; source: 'model' | 'fixtures' }
+  | { ok: true; text: string; source: AiProvider | 'fixtures' }
   | { ok: false; reason: 'quota' | 'provider' };
 
 /** Stage A — audio to plain text. Same contract: it never throws. */
@@ -196,24 +292,46 @@ export async function transcribeAudio(
   audio: Uint8Array,
   options: { ip: string; mediaType?: string } = { ip: '127.0.0.1' },
 ): Promise<TranscribeResult> {
-  if (env.aiMode === 'fixtures') {
+  if (env.aiLadder.length === 0) {
     return { ok: true, text: fixtureTranscript(), source: 'fixtures' };
   }
 
   const quota = await spendAiCall(options.ip);
   if (!quota.allowed) return { ok: false, reason: 'quota' };
 
-  const started = Date.now();
-  try {
-    const result = await transcribe({
-      model: provider().transcription(MODELS.transcribe),
-      audio,
-      ...(options.mediaType ? { mediaType: options.mediaType } : {}),
-    });
-    console.info(`picksy stage=transcribe ms=${Date.now() - started}`);
-    return { ok: true, text: result.text.trim(), source: 'model' };
-  } catch {
-    console.info(`picksy stage=transcribe failed ms=${Date.now() - started}`);
-    return { ok: false, reason: 'provider' };
+  // OpenRouter has no audio endpoint, so it simply is not on this ladder.
+  const rungs = env.aiLadder.filter((which) => MODELS[which].transcribe);
+
+  for (const which of rungs) {
+    const started = Date.now();
+    try {
+      const result = await transcribe({
+        model: transcriptionModel(which),
+        audio,
+        ...(options.mediaType ? { mediaType: options.mediaType } : {}),
+      });
+      const text = result.text.trim();
+      if (!text) throw new Error('empty transcript');
+      console.info(
+        `picksy stage=transcribe via=${which} ms=${Date.now() - started}`,
+      );
+      return { ok: true, text, source: which };
+    } catch {
+      console.info(
+        `picksy stage=transcribe via=${which} failed ms=${Date.now() - started}`,
+      );
+    }
   }
+
+  return { ok: false, reason: 'provider' };
+}
+
+function transcriptionModel(which: AiProvider) {
+  const id = MODELS[which].transcribe as string;
+  if (which === 'gemini') {
+    return createGoogleGenerativeAI({ apiKey: env.geminiApiKey }).transcription(
+      id,
+    );
+  }
+  return createOpenAI({ apiKey: env.openaiApiKey }).transcription(id);
 }

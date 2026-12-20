@@ -29,3 +29,19 @@ export function imageInputOrNull(raw: unknown): string | null {
   }
   return null;
 }
+
+/**
+ * What actually goes to a provider. `imageInputOrNull` makes a locally stored
+ * photograph absolute so that *something* could fetch it, but on this machine
+ * that something would have to reach `http://localhost:3000`, which no
+ * provider can. So a local image is read off the disk and inlined instead; a
+ * Blob URL and a data URL are already fine and come back untouched.
+ */
+export async function modelImage(url: string): Promise<string> {
+  const localPrefix = `${env.siteUrl}/`;
+  if (!url.startsWith(localPrefix)) return url;
+  const path = url.slice(env.siteUrl.length);
+  if (!path.startsWith('/uploads/') && !path.startsWith('/demo/')) return url;
+  const { ogImageSrc } = await import('./og.ts');
+  return (await ogImageSrc(path)) ?? url;
+}
