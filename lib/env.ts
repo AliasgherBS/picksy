@@ -37,8 +37,16 @@ const parsed = schema.safeParse({
   OPENROUTER_API_KEY: blank(process.env.OPENROUTER_API_KEY),
   GEMINI_API_KEY: blank(process.env.GEMINI_API_KEY),
   BLOB_READ_WRITE_TOKEN: blank(process.env.BLOB_READ_WRITE_TOKEN),
-  UPSTASH_REDIS_REST_URL: blank(process.env.UPSTASH_REDIS_REST_URL),
-  UPSTASH_REDIS_REST_TOKEN: blank(process.env.UPSTASH_REDIS_REST_TOKEN),
+  // Upstash documents one pair of names and Vercel's marketplace integration
+  // writes another. Accept both, preferring the documented pair, so that
+  // provisioning the store a different way later cannot drop the app back on
+  // the memory fallback without a word (DECISIONS.md D43).
+  UPSTASH_REDIS_REST_URL: blank(
+    process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL,
+  ),
+  UPSTASH_REDIS_REST_TOKEN: blank(
+    process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN,
+  ),
   NEXT_PUBLIC_SITE_URL: blank(process.env.NEXT_PUBLIC_SITE_URL),
   PICKSY_FIXTURES: blank(process.env.PICKSY_FIXTURES),
   PICKSY_PAID_FALLBACK: blank(process.env.PICKSY_PAID_FALLBACK),

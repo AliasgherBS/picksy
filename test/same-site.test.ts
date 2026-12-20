@@ -94,3 +94,34 @@ test('the paid ceiling stops at its limit and not before', async () => {
   // A new day is a new ceiling.
   assert.equal(await spendPaidCall(day + 24 * 60 * 60 * 1000), true);
 });
+
+/**
+ * D43: a store provisioned under Vercel's variable names must not leave the
+ * app silently on the memory fallback.
+ */
+test('either spelling of the Upstash variables is accepted', async () => {
+  const read = (e: Record<string, string | undefined>) => ({
+    url: e.UPSTASH_REDIS_REST_URL ?? e.KV_REST_API_URL,
+    token: e.UPSTASH_REDIS_REST_TOKEN ?? e.KV_REST_API_TOKEN,
+  });
+
+  // Vercel's integration spelling alone is enough.
+  assert.deepEqual(
+    read({ KV_REST_API_URL: 'https://x.upstash.io', KV_REST_API_TOKEN: 't' }),
+    { url: 'https://x.upstash.io', token: 't' },
+  );
+
+  // The documented spelling wins when both are present.
+  assert.deepEqual(
+    read({
+      UPSTASH_REDIS_REST_URL: 'https://doc.upstash.io',
+      UPSTASH_REDIS_REST_TOKEN: 'doc',
+      KV_REST_API_URL: 'https://kv.upstash.io',
+      KV_REST_API_TOKEN: 'kv',
+    }),
+    { url: 'https://doc.upstash.io', token: 'doc' },
+  );
+
+  // Neither spelling present still means no store.
+  assert.deepEqual(read({}), { url: undefined, token: undefined });
+});

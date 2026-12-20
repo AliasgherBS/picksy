@@ -666,3 +666,22 @@ Step 5 is the one worth keeping. The vote was written by one serverless
 instance and read by another, and the §9.7 polling carried it across without
 a reload — which is exactly what the in-memory store could never do, and what
 `/s/picksydemo` would have hidden.
+
+## D43. Both spellings of the Upstash variables
+
+`lib/env.ts` now reads `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`
+and falls back to `KV_REST_API_URL` / `KV_REST_API_TOKEN`.
+
+Picksy does not need the second pair today: its store came from
+console.upstash.com, which hands out the documented names (D41). The fallback
+is there because of how this fails if it is ever provisioned the other way.
+Vercel's marketplace integration writes the `KV_` pair, `storeMode` falls back
+to `'memory'` when it finds nothing, and nothing anywhere says so — a
+correctly provisioned, correctly connected store, with the app quietly
+running on a fallback that cannot serve a share link. Two sibling sessions
+hit or nearly hit it in one afternoon, which is enough evidence that the
+trap is worth closing rather than remembering.
+
+Preferring the documented pair keeps local `.env.local` setups and the
+current deployment working exactly as they do now; the `KV_` names are only
+consulted when the documented ones are absent.
