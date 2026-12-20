@@ -420,6 +420,18 @@ Four details decide whether it works at all:
 server to server after a client upload (`onUploadCompleted`), with no browser
 Origin, so guarding it would break every upload on the deployed app.
 
+The rule inverts with how the token is minted, which is worth stating
+plainly because both halves fail only in production:
+
+- A route using **`handleUpload`**, as Picksy's does, must NOT be guarded.
+  Blob calls it back with no Origin and the gate would refuse its own
+  callback.
+- A route that merely **mints a token** and returns it — no callback — SHOULD
+  be guarded like any other POST.
+
+The distinction came from the Roast My session, which checked its own route
+rather than copying this exemption.
+
 This is not authentication: anyone can set a header deliberately. It is a
 wall against casual scripting and against other sites, which combined with the
 per-IP window, the daily quota and the byte ceilings is the right shape for a
@@ -479,8 +491,20 @@ must not take voting down with it. This one is counting someone's money, so
 when it cannot count, the paid rung is refused. Nothing is stranded by that —
 the free rungs and the manual path are both still there.
 
+**A ceiling is only as real as the store underneath it.** This one counts
+through `lib/redis.ts`, which on the current deployment is the in-memory
+fallback — and that memory belongs to one serverless instance, so today there
+is one counter per instance rather than one for the app, and every deploy
+resets them all. The same is true of the §11.3 per-IP window. Neither is a
+reason to drop the ceiling: it is the right shape, it costs nothing, and it
+becomes a real app-wide ceiling the moment Upstash is provisioned and
+`storeMode` flips. But nobody should read "40 paid calls a day" as a
+guarantee while `/api/health` still reports `"store":"memory"`. The real
+backstop until then is the spend limit on the provider account.
+
 The idea is from the Roast My session, which had already put a whole-app
-ceiling under its own paid calls.
+ceiling under its own paid calls; the caveat above is theirs too, from
+measuring their own limiters against a live deployment.
 
 ## D39. Off the deprecated AI SDK calls
 

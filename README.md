@@ -170,6 +170,13 @@ Keys go in with the value on stdin, one per environment:
 "$env:GEMINI_API_KEY" | npx -y vercel@latest env add GEMINI_API_KEY production --sensitive
 ```
 
+Two limits ride on that same store, so they are weaker than they look until
+it is real: the per-IP request window, and the app-wide ceiling of 40 paid
+model calls a day. In memory mode each serverless instance keeps its own
+counter and every deploy resets them. Both become app-wide the moment Upstash
+is provisioned; until then the provider's own spend limit is the real
+backstop.
+
 ### The one thing still missing: Redis
 
 `/api/health` on the deployment reports `"store":"memory"`, and an in-memory
