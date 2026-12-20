@@ -705,6 +705,19 @@ character. An Urdu question reads right to left, an English one left to
 right, in either interface language. The surrounding page direction is
 unchanged.
 
+The attribute alone was not enough, and the first attempt shipped without
+working. `.ur` in `app/globals.css` set `direction: rtl`, and a CSS
+`direction` beats the `dir` attribute, so the markup said one thing and the
+stylesheet quietly won — the served HTML carried `dir="auto"` while the
+computed direction stayed `rtl`. The rule is now `.ur:not([dir='auto'])`,
+with `[dir='auto'] { text-align: start }` so such text aligns to its own
+start edge rather than the page's.
+
+Worth noting that the stylesheet already carried a comment saying a
+photograph's title "is whatever the picker typed, often English" and gave it
+the Latin face inside an Urdu page. The thought was right and stopped one
+step short: it fixed the letterforms and left the direction.
+
 This matters more here than it looks: Picksy is for Pakistan, where a seller
 may well write option titles in English, ask the question in Urdu, and send
 the link to people whose phones are set to either.

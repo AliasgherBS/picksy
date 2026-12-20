@@ -388,9 +388,19 @@ ul {
   line-height: 2;
 }
 
-.ur {
+/*
+ * Interface text in Urdu runs right to left. Text the user wrote does not
+ * necessarily, so anything carrying dir="auto" is left to decide for itself
+ * — a CSS `direction` would otherwise beat the attribute (D44).
+ */
+.ur:not([dir='auto']) {
   direction: rtl;
   text-align: right;
+}
+
+/* Text that chooses its own direction aligns to its own start edge. */
+[dir='auto'] {
+  text-align: start;
 }
 
 /*
