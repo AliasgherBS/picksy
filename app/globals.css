@@ -381,11 +381,27 @@ ul {
 
 /* --- urdu (§8.5) -------------------------------------------------------- */
 
-.ur {
+.ur,
+[lang='ur'] {
   font-family: var(--font-ur);
+  /* Nastaliq descends a long way; two lines of leading is the floor. */
   line-height: 2;
+}
+
+.ur {
   direction: rtl;
   text-align: right;
+}
+
+/*
+ * A photograph's title is whatever the picker typed, often English, so it
+ * keeps the Latin face and normal leading inside an Urdu page.
+ */
+[lang='ur'] .nums,
+[lang='ur'] .option-title,
+[lang='ur'] .option-price {
+  font-family: var(--font);
+  line-height: var(--lh-body);
 }
 
 /* --- toast -------------------------------------------------------------- */
@@ -1624,4 +1640,36 @@ button.option-hit:active { transform: scale(0.98); }
 
 .prose b {
   color: var(--ink);
+}
+
+/* --- the 44 px tap floor (§8.9, W22) ------------------------------------- */
+
+/*
+ * Some controls have to look small: two stacked reorder arrows cannot be
+ * 88 px of row, and a 44 px tall language pill would double the height of
+ * the bar. They keep their size and grow an invisible hit area instead, so
+ * the thumb target is 44 px even where the ink is not.
+ */
+button.pill,
+.mark,
+.orow-move {
+  position: relative;
+}
+
+button.pill::after,
+.mark::after,
+.orow-move::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  min-width: var(--tap);
+  min-height: var(--tap);
+}
+
+.mark {
+  min-width: var(--tap);
 }

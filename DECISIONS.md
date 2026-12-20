@@ -278,3 +278,22 @@ averaging down to 180×180. Adding an SVG rasteriser to render one 180 px
 image would have been a large dependency for a single committed file, and
 §2 rules that out. The shapes are declared once in viewBox units at the top
 of the script, so the two marks stay in step by construction.
+
+## D29. Small controls grow an invisible 44 px hit area
+
+§8.9 sets a 44 px floor and calls it non-negotiable, but two stacked reorder
+arrows cannot be 88 px of row and a 44 px language pill would double the
+height of the bar. Those controls keep their drawn size and carry a
+transparent `::after` with `min-width`/`min-height` of `--tap`, so the thumb
+target is 44 px even where the ink is not. Links inside running prose are
+left alone: inflating a link in the middle of a paragraph breaks the
+paragraph, and the surrounding text is not a target.
+
+## D30. `lang` and `dir` go on the page container, not on each string
+
+Switching to Urdu sets `lang="ur"` and `dir="rtl"` on the compose and vote
+containers, and `[lang='ur']` carries the Nastaliq face and its double
+leading. Option titles and prices are typed by the picker and are often
+English or digits, so they are excepted back to the Latin face inside an
+Urdu page. This is the §16.2 string table rendered properly rather than a
+routed locale (DECISIONS D4).

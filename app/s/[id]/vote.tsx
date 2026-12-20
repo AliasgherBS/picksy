@@ -19,7 +19,7 @@ import { ShareSheet } from '@/components/share-sheet';
 import { RegionOverlay } from '@/components/region-overlay';
 import { Pin } from '@/components/icons';
 import { useToast } from '@/components/toast';
-import { t } from '@/lib/language.ts';
+import { isRtl, t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
 import { friendlyName } from '@/lib/client/names.ts';
 import { usePoll } from '@/lib/client/poll.ts';
@@ -173,7 +173,11 @@ export function VoteIsland({
         </p>
       ) : null}
 
-      <main className="wrap stack votepage">
+      <main
+        className="wrap stack votepage"
+        lang={locale}
+        dir={isRtl(locale) ? 'rtl' : 'ltr'}
+      >
         <div className="stack" style={{ gap: 'var(--s-1)' }}>
           <h1 className={locale === 'ur' ? 'question ur' : 'question'}>
             {session.question}

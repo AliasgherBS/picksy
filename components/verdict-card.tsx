@@ -12,7 +12,7 @@
 import { useRef, useState } from 'react';
 import NextImage from 'next/image';
 import { Check, Download, PixieMark, Share } from './icons';
-import { t } from '@/lib/language.ts';
+import { isRtl, t } from '@/lib/language.ts';
 import type { PublicSession, Region, Tally } from '@/lib/types.ts';
 
 const CARD_W = 1080;
@@ -340,7 +340,7 @@ export function VerdictCard({
 
   return (
     <main className="wrap verdict-page">
-      <article className="verdict" dir={locale === 'ur' ? 'rtl' : 'ltr'}>
+      <article className="verdict" lang={locale} dir={isRtl(locale) ? 'rtl' : 'ltr'}>
         <header className="verdict-head">
           <PixieMark size={26} />
           <p className="small muted">{session.question}</p>

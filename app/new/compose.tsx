@@ -18,7 +18,7 @@ import { MicButton } from '@/components/mic-button';
 import { useToast } from '@/components/toast';
 import { Field } from '@/components/field';
 import { newRegionId } from '@/lib/ids.ts';
-import { t } from '@/lib/language.ts';
+import { isRtl, t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
 import {
   ACCEPT,
@@ -469,7 +469,11 @@ export function Compose({ uploadMode }: Props) {
         </div>
       </header>
 
-      <main className="wrap stack compose">
+      <main
+        className="wrap stack compose"
+        lang={draft.locale}
+        dir={isRtl(draft.locale) ? 'rtl' : 'ltr'}
+      >
         <h1 className="compose-head">{t('cta.primary', draft.locale)}</h1>
 
         <input
