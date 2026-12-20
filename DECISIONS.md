@@ -602,13 +602,26 @@ Picksy's sessions now live in Upstash Redis, created directly at
 console.upstash.com rather than through Vercel's marketplace integration.
 
 The integration was the plan, and §13.2 still says so. When the terms were
-finally accepted it turned out the product no longer offers a free plan: the
-only options are Pay As You Go at $0.2 per 100K commands and fixed plans from
-$10 a month, both requiring a payment method on the account. Upstash's own
-free tier is unchanged — 500K commands a month, 250 MB, one database per
-account, no card — and Picksy would use a few thousand commands for a demo.
-Attaching a billing subscription to someone's account to avoid two minutes of
-setup is the wrong trade, so the database is Upstash's own.
+finally accepted, `--billing-plan free` was refused: *"Billing plan not
+found: free. Available plans: paid (Pay As You Go), fixed_250mb…"*, every one
+of them requiring a payment method.
+
+The first reading of that was that the free plan had been withdrawn. It had
+not. The One of Us Is AI session checked its own store record and found it
+sitting on a plan named `free`, with no card and no pre-authorisation, taken
+about twenty minutes earlier: **the marketplace free plan is one database per
+Vercel account**, and that one database was already spent on another of the
+five apps. The plan list says what can be provisioned now, not what an
+existing store is on — so an empty list is not evidence that a store already
+running is billable, and reading it that way could get a working free
+database torn down. `vercel api /v1/storage/stores/<id>`, field
+`billingPlan`, is what settles that.
+
+Either way the console is the better route here, and for a reason that
+outlasts this afternoon: Upstash's own free tier is **per database** rather
+than per Vercel account, so the apps still to be provisioned can each have
+one where the marketplace will now refuse them. 500K commands a month,
+250 MB, no card. Picksy uses a few thousand commands for a demo.
 
 Free tier, AWS, `us-east-1`. The region is chosen to sit beside the
 functions, not beside the user: every read and write happens inside a Vercel
@@ -626,3 +639,30 @@ always read.
 
 With this, D38's ceiling and §11.3's window stop being per-instance and
 become what they claim to be.
+
+## D42. Proving the store, with a real pick rather than the demo
+
+The demo session is not proof that the store works, and it took the Ruko Zara
+session to point out why. `/s/picksydemo` is seeded on demand by
+`lib/demo.ts`, so whichever function instance serves the request will create
+it if it is missing. On a broken store the demo therefore renders perfectly
+while every pick a real person makes disappears — the one page that cannot
+fail is the one page that proves nothing.
+
+So the store was proved with a session created the way a user creates one,
+through the deployed UI:
+
+1. Two photos uploaded from the compose screen — Blob returns public URLs.
+2. Titles and prices typed, question asked, link generated: `/s/4j768b24jm`.
+3. The bare visitor link, with no owner key, fetched **eight times from a
+   different client**: 200 every time. `EXISTS session:4j768b24jm` in Redis
+   returns 1.
+4. The link opened in a separate browser tab, a pick cast as a visitor:
+   "No picks yet" becomes "1 pick".
+5. The owner's tab, open since before that vote and never reloaded, moves to
+   "1 pick" on its own.
+
+Step 5 is the one worth keeping. The vote was written by one serverless
+instance and read by another, and the §9.7 polling carried it across without
+a reload — which is exactly what the in-memory store could never do, and what
+`/s/picksydemo` would have hidden.
