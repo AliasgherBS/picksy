@@ -235,3 +235,19 @@ that crop rather than the whole photo, with the region's label underneath.
 This is the §5.1 feature paying off at the end of the flow: the answer to
 "which of these four" is a picture of the one, not a picture of the four with
 a note attached.
+
+## D24. Open Graph tiles crop by hand, not by `object-fit`
+
+Satori lays an image out at its natural aspect ratio, and `background-image`
+with a base64 `url()` dropped some tiles outright. So `app/s/[id]/
+opengraph-image.tsx` computes the cover scale itself from the option's stored
+width and height, draws the photograph at that size, and lets the tile clip
+the overflow. The stored dimensions are already there for exactly this kind
+of arithmetic, and the result is a true cover crop at every grid shape.
+
+## D25. OG images are inlined from disk when they are local
+
+`lib/og.ts` reads `/uploads` and `/demo` files and hands Satori a data URL.
+The obvious alternative — an absolute URL back to this app — is refused by
+the OG renderer's SSRF guard for localhost, so it would work in production
+and fail in every local run. Blob URLs are passed through untouched.
