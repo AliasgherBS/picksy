@@ -460,3 +460,46 @@ answered — a complete result in 12.9 s, against 22 s of pure failure before.
 The nudge came from the Ugaao session, which pooled the three apps' routing
 findings and noted that the OpenRouter rung is there for cost, not quality,
 so it must fail fast.
+
+## D38. A second ceiling, on money rather than on people
+
+§11.3's quota is 20 AI calls per IP per day. That bounds what one person can
+do; it does nothing about what the deployment can spend, because an attacker
+has more than one IP and because a retry bug has none at all.
+
+So the paid rung answers to a second counter, kept under one key for the
+whole app rather than one per caller: 40 paid calls a day, deliberately well
+below the balance it protects. In normal running the counter never moves,
+because OpenAI is only reached when both free rungs have already failed. It
+exists for the afternoon when Gemini is down and something retries in a loop.
+
+It fails **closed**, which is the opposite of every other limiter in
+`lib/ratelimit.ts`. Those must not become walls: a store that cannot count
+must not take voting down with it. This one is counting someone's money, so
+when it cannot count, the paid rung is refused. Nothing is stranded by that —
+the free rungs and the manual path are both still there.
+
+The idea is from the Roast My session, which had already put a whole-app
+ceiling under its own paid calls.
+
+## D39. Off the deprecated AI SDK calls
+
+`AGENTS.md` says to heed deprecation notices, and three applied, all three
+confirmed in `node_modules/ai/docs` rather than taken on trust:
+
+- `generateObject` is deprecated (migration guide 6.0) in favour of
+  `generateText` with `output: Output.object({ schema })`, read back from
+  `result.output` instead of `result.object`.
+- `system` is a deprecated fallback for `instructions` (migration guide 7.0).
+- The `{ type: 'image', image }` content part is deprecated in favour of
+  `{ type: 'file', mediaType, data }` (migration guide 7.0).
+
+The file part wants a media type. Picksy reads the exact one off a data URL's
+prefix or a stored file's extension, and falls back to the bare `'image'`
+segment, which AI SDK 7 accepts and resolves from the bytes.
+
+Verified after the change against a live provider rather than only compiling:
+the describe stage answered through Gemini in 1.3 s with a data URL, and the
+regions stage answered on the deployment with a Blob URL.
+
+The migration was pointed out by the Roast My session.

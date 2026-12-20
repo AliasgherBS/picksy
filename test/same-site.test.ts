@@ -75,3 +75,22 @@ test('a port difference is a different site', () => {
 test('a junk Origin fails rather than throwing', () => {
   assert.equal(sameSite(req({ origin: 'not a url', host: 'picksy.example' })), false);
 });
+
+/**
+ * The app-wide paid ceiling (DECISIONS.md D38). The per-IP quota bounds one
+ * person; this bounds the balance.
+ */
+test('the paid ceiling stops at its limit and not before', async () => {
+  const { PAID_CALLS_PER_DAY, spendPaidCall } = await import(
+    '../lib/ratelimit.ts'
+  );
+  const day = Date.UTC(2031, 0, 9);
+  let allowed = 0;
+  for (let i = 0; i < PAID_CALLS_PER_DAY + 3; i += 1) {
+    if (await spendPaidCall(day)) allowed += 1;
+  }
+  assert.equal(allowed, PAID_CALLS_PER_DAY);
+
+  // A new day is a new ceiling.
+  assert.equal(await spendPaidCall(day + 24 * 60 * 60 * 1000), true);
+});

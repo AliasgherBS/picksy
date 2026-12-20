@@ -11,11 +11,11 @@
  */
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
-import { generateObject, transcribe } from 'ai';
+import { Output, generateText, transcribe } from 'ai';
 import { modelImage } from './ai-input.ts';
 import { env } from './env.ts';
 import type { AiProvider } from './env.ts';
-import { spendAiCall } from './ratelimit.ts';
+import { spendAiCall, spendPaidCall } from './ratelimit.ts';
 import {
   DESCRIBE_PROMPT,
   REGIONS_PROMPT,
@@ -199,11 +199,35 @@ function providerTuning(which: AiProvider) {
   return { google: { thinkingConfig: { thinkingLevel: 'minimal' as const } } };
 }
 
-/** §10.3: the model always sees a small image, and always at low detail. */
+const IMAGE_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+};
+
+/**
+ * The exact type where it can be read off the URL, and the bare top-level
+ * segment otherwise — AI SDK 7 accepts `'image'` and works the subtype out
+ * from the bytes.
+ */
+function mediaTypeOf(url: string): string {
+  const data = /^data:(image\/[a-z+]+)[;,]/i.exec(url);
+  if (data) return data[1]!.toLowerCase();
+  const ext = /\.([a-z0-9]+)(?:[?#]|$)/i.exec(url);
+  return (ext && IMAGE_TYPES[ext[1]!.toLowerCase()]) ?? 'image';
+}
+
+/**
+ * §10.3: the model always sees a small image, and always at low detail.
+ * A `file` part rather than the `image` part, which AI SDK 7 deprecates.
+ */
 function imagePart(url: string) {
   return {
-    type: 'image' as const,
-    image: url,
+    type: 'file' as const,
+    mediaType: mediaTypeOf(url),
+    data: url,
     providerOptions: { openai: { imageDetail: 'low' } },
   };
 }
@@ -270,7 +294,7 @@ export async function callStage<S extends Stage>(
   const quota = await spendAiCall(options.ip);
   if (!quota.allowed) return { ok: false, reason: 'quota' };
 
-  const { system, content } = await messagesFor(stage, input);
+  const { system: instructions, content } = await messagesFor(stage, input);
   const schema = schemaFor(stage);
   let reason: 'schema' | 'provider' = 'provider';
 
@@ -289,14 +313,22 @@ export async function callStage<S extends Stage>(
     // negative for every remaining attempt and the loop simply runs out.
     if (budget < 1_000) continue;
 
+    // The paid rung answers to a second, app-wide ceiling as well.
+    if (which === 'openai' && !(await spendPaidCall())) {
+      console.info('picksy paid ceiling reached');
+      continue;
+    }
+
     const started = Date.now();
     try {
-      const result = await generateObject({
+      // `generateText` with an `output`, not `generateObject`: AI SDK 7
+      // deprecates the object functions, and `instructions` replaces `system`.
+      const result = await generateText({
         model: languageModel(which, id),
-        schema,
+        output: Output.object({ schema }),
         maxOutputTokens: outputCap(which, stage),
         abortSignal: AbortSignal.timeout(budget),
-        system,
+        instructions,
         messages: [{ role: 'user', content }],
         ...(providerTuning(which)
           ? { providerOptions: providerTuning(which) }
@@ -304,7 +336,7 @@ export async function callStage<S extends Stage>(
       });
 
       // §10.4 rule 1: never trust the shape, even from a structured call.
-      const parsed = schema.safeParse(result.object);
+      const parsed = schema.safeParse(result.output);
       if (!parsed.success) {
         // A provider that cannot hold the shape is not a dead provider, so
         // the next rung still gets its turn; only the last word is reported.
@@ -360,6 +392,11 @@ export async function transcribeAudio(
     const later = rungs.slice(index + 1).map((rest) => ({ which: rest }));
     const budget = attemptBudget(which, later, ladderEndsAt);
     if (budget < 1_000) continue;
+
+    if (which === 'openai' && !(await spendPaidCall())) {
+      console.info('picksy paid ceiling reached');
+      continue;
+    }
 
     const started = Date.now();
     try {

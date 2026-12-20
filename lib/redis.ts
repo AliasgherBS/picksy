@@ -19,6 +19,8 @@ export const keys = {
   votes: (id: string) => `votes:${id}`,
   rate: (ip: string, window: number) => `rate:${ip}:${window}`,
   aiQuota: (ip: string, day: string) => `aiq:${ip}:${day}`,
+  /** Not per IP: one ceiling for the whole deployment (DECISIONS.md D38). */
+  paidQuota: (day: string) => `paid:${day}`,
 } as const;
 
 export interface Store {

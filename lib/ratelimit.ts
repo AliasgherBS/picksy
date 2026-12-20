@@ -53,6 +53,32 @@ export async function limitRequest(request: Request): Promise<LimitResult> {
   return limitIp(callerIp(request));
 }
 
+/**
+ * §11.3 counts AI calls per IP, which bounds what one person can do and not
+ * what the deployment can spend. This is the other ceiling: every paid call
+ * Picksy makes in a day, from everyone, deliberately set well below the
+ * balance it is protecting (DECISIONS.md D38).
+ */
+export const PAID_CALLS_PER_DAY = 40;
+
+/**
+ * Count one paid call for the whole app. Unlike every other limiter here
+ * this one fails CLOSED: if the store cannot be counted, the paid rung is
+ * refused rather than let run unbounded. Nobody is stranded by that — the
+ * free rungs and the manual path are both still there.
+ */
+export async function spendPaidCall(now: number = Date.now()): Promise<boolean> {
+  try {
+    const used = await store().incrWithTtl(
+      keys.paidQuota(dayStamp(now)),
+      DAY_SECONDS,
+    );
+    return used <= PAID_CALLS_PER_DAY;
+  } catch {
+    return false;
+  }
+}
+
 export type QuotaResult = { allowed: boolean; used: number; left: number };
 
 /**
