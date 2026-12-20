@@ -269,3 +269,12 @@ the photograph with four suits in it opens the session instead, because that
 option cannot honestly be answered by tapping a card — the whole point of it
 is choosing inside the photo, and a teaser that quietly votes for "the four
 of them" would misrepresent the feature it is there to show.
+
+## D28. The apple icon is drawn by sampling, not rasterised
+
+`scripts/make-icons.ts` reproduces the geometry of `app/icon.svg` — rounded
+square, arrow polygon, two round-capped ticks — and samples it at 4× before
+averaging down to 180×180. Adding an SVG rasteriser to render one 180 px
+image would have been a large dependency for a single committed file, and
+§2 rules that out. The shapes are declared once in viewBox units at the top
+of the script, so the two marks stay in step by construction.
