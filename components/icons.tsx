@@ -218,17 +218,17 @@ export function PicksyMark({ size = 24, ...rest }: IconProps) {
       focusable="false"
       {...rest}
     >
-      <rect width="32" height="32" rx="9" fill="var(--paper, #f7f4d5)" />
-      <rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#b9c3a2" />
-      <rect x="17" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#b9c3a2" />
-      <rect x="6.5" y="17" width="8.5" height="8.5" rx="2.5" fill="#b9c3a2" />
+      <rect width="32" height="32" rx="9" fill="var(--ink, #0a3323)" />
+      <rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#8fa38c" />
+      <rect x="17" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#8fa38c" />
+      <rect x="6.5" y="17" width="8.5" height="8.5" rx="2.5" fill="#8fa38c" />
       <rect
         x="16.25"
         y="16.25"
         width="10"
         height="10"
         rx="3"
-        fill="var(--accent, #d3968c)"
+        fill="#d3968c"
       />
       <path
         d="m18.9 21.3 1.9 1.9 3.4-3.6"

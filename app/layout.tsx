@@ -1,52 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import {
-  DM_Mono,
-  Fraunces,
-  Instrument_Sans,
-  Noto_Nastaliq_Urdu,
-} from 'next/font/google';
 import { ToastHost } from '@/components/toast';
 import { env } from '@/lib/env.ts';
-import './globals.css';
 
 /*
- * Four faces, each with a job (DECISIONS.md D46). Next.js self-hosts them at
- * build time, so none of this costs a third-party request at runtime.
+ * Real typefaces, installed as packages and served from our own origin
+ * (DECISIONS.md D54). Fontsource ships the woff2 files inside node_modules,
+ * so these are npm dependencies like any other — nothing is fetched from a
+ * font CDN at runtime, and the set is pinned in package-lock.json.
+ *
+ * Instrument Serif has exactly one weight and one italic. That is the point:
+ * it is a display face with a single, confident cut, so headings cannot be
+ * bludgeoned into looking important with extra weight.
  */
-/*
- * Fraunces is the voice of the thing: an old-style serif with soft, slightly
- * wonky serifs that reads warm and a little hand-cut rather than drawn by a
- * machine. Its `SOFT` and `WONK` axes are turned up a touch below. It is
- * elegant without being bridal, which matters — this is for anyone deciding
- * anything, not only a wedding (DECISIONS.md D51).
- */
-const display = Fraunces({
-  subsets: ['latin'],
-  // No `weight` here on purpose: naming weights pins the font to static
-  // cuts, and next/font then refuses the axes. Leaving it out loads the
-  // variable font, which is what makes SOFT and WONK available at all.
-  style: ['normal', 'italic'],
-  axes: ['SOFT', 'WONK', 'opsz'],
-  variable: '--font-display',
-  display: 'swap',
-});
-const body = Instrument_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-  display: 'swap',
-});
-const mono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-mono',
-  display: 'swap',
-});
-const urdu = Noto_Nastaliq_Urdu({
-  subsets: ['arabic'],
-  weight: ['400', '600'],
-  variable: '--font-urdu',
-  display: 'swap',
-});
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/space-mono/400.css';
+import '@fontsource/space-mono/700.css';
+import '@fontsource/noto-nastaliq-urdu/arabic-400.css';
+import '@fontsource/noto-nastaliq-urdu/arabic-600.css';
+import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -71,7 +44,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0a3323',
+  themeColor: '#f4e6e1',
   colorScheme: 'light',
 };
 
@@ -79,10 +52,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable} ${urdu.variable}`}
-    >
+    <html lang="en">
       <body>
         <ToastHost>{children}</ToastHost>
       </body>

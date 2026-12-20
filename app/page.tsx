@@ -47,7 +47,7 @@ const POWERS = [
   {
     tag: 'The hard one',
     title: 'Four things in one photo',
-    body: 'She photographs the whole shelf, not each suit. Mark what is in the picture and people tap the exact one — no more "the green one" when two of them are green.',
+    body: 'People photograph the whole shelf, not each thing on it. Mark what is in the picture and everyone taps the exact one — no more "the green one" when two of them are green.',
   },
   {
     tag: 'Not just a number',
@@ -56,17 +56,64 @@ const POWERS = [
   },
 ];
 
-/** The four boxes drawn over the shop-window photograph, in percentages.
-    They match the regions in lib/demo.ts, so the landing page and the live
-    sample below it tell the same story. */
+/** The four boxes drawn over the shelf, in percentages. They match the
+    regions in lib/demo.ts, so the landing page and the live sample below
+    it tell the same story. */
 const DEMO_BOXES = [
-  { id: 1, x: 1, y: 37, w: 21, h: 58, lit: false },
-  { id: 2, x: 39, y: 17, w: 20, h: 72, lit: false },
-  { id: 3, x: 58, y: 16, w: 21, h: 75, lit: true },
-  { id: 4, x: 78, y: 14, w: 21, h: 81, lit: false },
+  { id: 1, x: 4, y: 19, w: 43, h: 23, lit: false },
+  { id: 2, x: 53, y: 19, w: 43, h: 23, lit: false },
+  { id: 3, x: 4, y: 69, w: 43, h: 23, lit: true },
+  { id: 4, x: 53, y: 69, w: 43, h: 23, lit: false },
 ];
 
 const WAVE_HEIGHTS = [30, 55, 80, 45, 70, 35, 90, 50, 25, 65, 40, 75, 30, 60, 45];
+
+/**
+ * The bazaar is the story people recognise first, but nothing about the
+ * product is about clothes. These are the other rooms it walks into
+ * (DECISIONS.md D57).
+ */
+const USES = [
+  {
+    art: 'cushion',
+    title: 'Ammi in the bazaar',
+    body: 'Eleven suits, a dropped call, and you in a lecture. The one everyone means.',
+    lead: true,
+  },
+  {
+    art: 'chair',
+    title: 'The home business',
+    body: 'Two cake designs, three bouquet sizes. Let the customer point at one.',
+  },
+  {
+    art: 'pot',
+    title: 'Retail and wholesale',
+    body: 'Send the week’s stock to your buyers and see what they want before you order it.',
+  },
+  {
+    art: 'lamp',
+    title: 'Furnishing a room',
+    body: 'Sofa, curtains, the paint. Settle it with the people who live there.',
+  },
+  {
+    art: 'cushion',
+    title: 'The group decision',
+    body: 'Where to eat, which venue, whose design. Anything three people disagree about.',
+  },
+  {
+    art: 'chair',
+    title: 'Anything you can photograph',
+    body: 'Picksy never needs to know what it is looking at. Two to six photos, one link.',
+  },
+];
+
+/** Tiny flat marks for the use-case tiles, in the same language as the art. */
+const USE_ART: Record<string, React.ReactNode> = {
+  cushion: <rect x="6" y="8" width="28" height="24" rx="7" />,
+  chair: <path d="M8 16h24v12H8z M4 20h4v10H4z M32 20h4v10h-4z" />,
+  pot: <path d="M20 8c-9 0-13 6-13 12s6 12 13 12 13-6 13-12S29 8 20 8z" />,
+  lamp: <path d="M11 10h18l5 14H6z M20 24v10 M12 34h16" />,
+};
 
 export default async function Home() {
   await ensureDemo();
@@ -89,10 +136,10 @@ export default async function Home() {
       <main className="wrap landing">
         <section className="hero">
           <p className="eyebrow">
-            Anarkali · Tariq Road · Ichra · Saddar · every bazaar at 6pm
+            Anarkali · Tariq Road · Ichra · Saddar · and anywhere else
           </p>
           <h1 className="hero-title">
-            She&rsquo;s in the bazaar. You&rsquo;re not. <em>Pick anyway.</em>
+            One link. <em>Everyone picks.</em>
           </h1>
           <p className="hero-sub">
             Ammi is three hours into Anarkali and the uncle at the shop has
@@ -174,10 +221,41 @@ export default async function Home() {
                 <b>Sara</b> — red will wash out under the stage lights
               </p>
               <p className="clear-reason">
-                <b>Chachi</b> — third one in the shop window, not the second
+                <b>Chachi</b> — the third one in the photo, not the second
               </p>
             </div>
           </div>
+        </section>
+
+        <section className="uses">
+          <div className="shown-head">
+            <span className="eyebrow">Not only the bazaar</span>
+            <h2>Anything two people can disagree about</h2>
+          </div>
+          <ul className="use-grid">
+            {USES.map((use) => (
+              <li
+                key={use.title}
+                className="use-tile"
+                data-lead={use.lead ? 'true' : undefined}
+              >
+                <span className="use-art" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" width="28" height="28">
+                    <g
+                      fill="currentColor"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinejoin="round"
+                    >
+                      {USE_ART[use.art]}
+                    </g>
+                  </svg>
+                </span>
+                <h3>{use.title}</h3>
+                <p>{use.body}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="powers">
@@ -199,17 +277,17 @@ export default async function Home() {
             <article className="power">
               <span className="power-tag">Tap inside the photo</span>
               <p>
-                One photo of the whole shop window. Mark what is in it once,
-                and everyone who opens the link taps the exact item — even
-                when two of them are nearly the same colour.
+                One photo of the whole shelf. Mark what is in it once, and
+                everyone who opens the link taps the exact item — even when
+                two of them are nearly the same colour.
               </p>
               <div className="power-demo">
                 <div className="region-demo">
                   <Image
-                    src="/demo/shop-window.jpg"
-                    alt="A shop window with four outfits in it, each marked with a box"
-                    width={640}
-                    height={800}
+                    src="/demo/shelf-of-four.svg"
+                    alt="A shelf with four different things on it, each marked with a box"
+                    width={400}
+                    height={560}
                   />
                   {DEMO_BOXES.map((box) => (
                     <span key={box.id}>
@@ -236,7 +314,7 @@ export default async function Home() {
                     </span>
                   ))}
                   <span className="region-demo-caption">
-                    Chachi tapped the orange sari
+                    Chachi tapped the lamp
                   </span>
                 </div>
               </div>

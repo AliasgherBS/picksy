@@ -12,10 +12,10 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 const STRIP = [
-  '/demo/green-jora.jpg',
-  '/demo/yellow-sari.jpg',
-  '/demo/blue-sari.jpg',
-  '/demo/red-kurti.jpg',
+  '/demo/armchair-green.svg',
+  '/demo/lamp-clay.svg',
+  '/demo/pot-deep.svg',
+  '/demo/armchair-rust.svg',
 ];
 
 export default async function Image() {

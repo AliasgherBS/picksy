@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test test/*.test.ts",
+    "art": "node --experimental-strip-types scripts/make-demo-art.ts",
     "seed:demo": "node --experimental-strip-types scripts/seed-demo.ts",
     "make:icons": "node --experimental-strip-types scripts/make-icons.ts",
     "ai:check": "node --experimental-strip-types scripts/ai-check.ts"
@@ -15,6 +16,10 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.146",
     "@ai-sdk/openai": "^4.0.141",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
+    "@fontsource/space-mono": "^5.3.1",
     "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^3.0.0",
     "ai": "^7.1.15",

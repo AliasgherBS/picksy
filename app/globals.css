@@ -12,57 +12,56 @@
   color-scheme: light;
 
   /* --- the field: the page itself, which photographs sit against --- */
-  --field: #0a3323;
-  --field-deep: #061d14;
-  --field-soft: #105666;
-  --field-line: #ffffff1f;
+  --field: #f4e6e1;
+  --field-deep: #e9d4cd;
+  --field-soft: #0f4c5c;
+  --field-line: #0a332318;
 
   /* --- cream: every card, sheet and input --- */
-  --paper: #f7f4d5;
-  --card: #fbf9e6;
-  --card-deep: #ece7c2;
-  --line: #ddd8ad;
+  --paper: #fdfaef;
+  --card: #fffdf5;
+  --card-deep: #f3eed6;
+  --line: #e6dcc6;
 
   /* --- ink, on cream --- */
   --ink: #0a3323;
-  --ink-soft: #4a6354;
-  --ink-faint: #8a9b86;
+  --ink-soft: #4c6356;
+  --ink-faint: #8d9a8c;
 
   /* --- ink, on the field --- */
-  --on-field: #f7f4d5;
-  --on-field-soft: #b4c9ad;
-  --on-field-faint: #7f9a86;
+  --on-field: #0a3323;
+  --on-field-soft: #4c6356;
+  --on-field-faint: #7d8e80;
 
   /* --- accents --- */
-  --accent: #d3968c;
-  --accent-deep: #b46e63;
-  --accent-ink: #7d4a41;
-  --accent-soft: #f4e2de;
-  --gold: #839958;
-  --gold-deep: #5f7340;
-  --gold-soft: #e6ead0;
-  --mint: #839958;
-  --good: #839958;
-  --warn: #b46e63;
+  --accent: #b4645a;
+  --accent-deep: #964f46;
+  --accent-ink: #7d4038;
+  --accent-soft: #f7e6e2;
+  --gold: #6f854a;
+  --gold-deep: #556a35;
+  --gold-soft: #eaeedb;
+  --mint: #6f854a;
+  --good: #5f7340;
+  --warn: #964f46;
 
   /* --- depth --- */
-  --shadow-sm: 0 1px 2px rgba(6, 29, 20, 0.1);
-  --shadow: 0 2px 4px rgba(6, 29, 20, 0.08), 0 12px 32px rgba(6, 29, 20, 0.18);
-  --shadow-lg: 0 4px 8px rgba(6, 29, 20, 0.1), 0 28px 64px rgba(6, 29, 20, 0.32);
-  --shadow-glow: 0 0 0 1px #d3968c40, 0 10px 36px #d3968c38;
+  --shadow-sm: 0 1px 2px rgba(122, 72, 62, 0.08);
+  --shadow: 0 1px 2px rgba(122, 72, 62, 0.06), 0 10px 28px rgba(122, 72, 62, 0.12);
+  --shadow-lg: 0 2px 6px rgba(122, 72, 62, 0.08), 0 24px 56px rgba(122, 72, 62, 0.18);
+  --shadow-glow: 0 0 0 1px #0a332326, 0 10px 30px #0a332324;
 
   /* --- type --- */
-  --font: var(--font-body), ui-sans-serif, system-ui, -apple-system,
+  --font: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-  --font-display: var(--font-display), var(--font-body), ui-sans-serif,
-    system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-ur: var(--font-urdu), 'Noto Nastaliq Urdu',
-    'Jameel Noori Nastaleeq', serif;
+  --font-display: 'Instrument Serif', 'Hanken Grotesk Variable', Georgia,
+    serif;
+  --font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
 
   /* A display scale that actually carries a headline, and a body scale
      that did not need changing. */
-  --t-hero: clamp(2.75rem, 9vw, 5rem);
+  --t-hero: clamp(3rem, 10vw, 5.75rem);
   --t-display: clamp(2rem, 5.5vw, 3rem);
   --t-44: 2.75rem;
   --t-32: 2rem;
@@ -73,12 +72,12 @@
   --t-13: 0.8125rem;
   --t-11: 0.6875rem;
 
-  --lh-hero: 0.95;
+  --lh-hero: 1.0;
   --lh-head: 1.15;
   --lh-body: 1.55;
-  --track-hero: -0.035em;
+  --track-hero: -0.02em;
   --track-head: -0.02em;
-  --track-eyebrow: 0.16em;
+  --track-eyebrow: 0.14em;
 
   /* --- space --- */
   --s-1: 4px;
@@ -134,12 +133,14 @@ body {
 body {
   /* The field: a deep room with a soft warm light in the top third, so a
      photograph in the middle of the page looks lit rather than pasted. */
+  /* Rose gold, lit from the top: a blush field warming to beige, with the
+     green of the palette kept for ink and for the panels that need weight. */
   background:
-    radial-gradient(900px 540px at 50% -10%, #105666 0%, transparent 64%),
-    radial-gradient(760px 420px at 86% 2%, #d3968c26 0%, transparent 72%),
+    radial-gradient(1000px 600px at 50% -12%, #fbf0e6 0%, transparent 66%),
+    radial-gradient(800px 460px at 88% 0%, #e8c9bf5c 0%, transparent 70%),
     var(--field);
   background-attachment: fixed;
-  color: var(--on-field);
+  color: var(--ink);
   font-family: var(--font);
   font-size: var(--t-15);
   line-height: var(--lh-body);
@@ -154,8 +155,8 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.5;
-  background-image: radial-gradient(#ffffff14 1px, transparent 1px);
+  opacity: 0.35;
+  background-image: radial-gradient(#0a33231a 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -185,10 +186,9 @@ h3 {
   font-family: var(--font-display);
   line-height: var(--lh-head);
   letter-spacing: var(--track-head);
-  font-weight: 600;
-  /* Fraunces' soft serifs and a little wonk: the difference between a
-     typeface that was chosen and one that was defaulted to (D51). */
-  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  /* Instrument Serif ships one weight. Headings earn their presence from
+     size and the italic, not from being thickened (D54). */
+  font-weight: 400;
 }
 
 h1 { font-size: var(--t-32); }
@@ -254,10 +254,10 @@ ul {
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  background: color-mix(in srgb, var(--field) 72%, transparent);
+  background: color-mix(in srgb, var(--field) 80%, transparent);
   backdrop-filter: saturate(140%) blur(12px);
   border-bottom: 1px solid var(--field-line);
-  color: var(--on-field);
+  color: var(--ink);
 }
 
 .mark {
@@ -270,8 +270,7 @@ ul {
   color: var(--on-field);
   text-decoration: none;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-variation-settings: 'SOFT' 80, 'WONK' 1;
+  font-weight: 400;
   letter-spacing: -0.015em;
 }
 
@@ -337,16 +336,17 @@ ul {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  /* Dark on the rose, not white: white over #d3968c is 2.4:1 and fails. */
-  color: var(--field);
-  font-weight: 650;
+  /* On a light field the deep green is the strong move; rose on blush is
+     barely a button at all (DECISIONS.md D55). */
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fdfaef;
+  font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #dca69d;
-  border-color: #dca69d;
+  background: #0d4430;
+  border-color: #0d4430;
 }
 
 .btn-primary:disabled {
@@ -368,7 +368,7 @@ ul {
   padding-inline: var(--s-3);
 }
 
-.btn-quiet:hover:not(:disabled) { background: #ffffff14; }
+.btn-quiet:hover:not(:disabled) { background: #0a33230f; }
 
 .btn-danger { color: #991b1b; }
 
@@ -652,7 +652,7 @@ button.option-hit:active { transform: scale(0.98); }
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 400 / 560;
   background: var(--line);
 }
 
@@ -801,7 +801,7 @@ button.option-hit:active { transform: scale(0.98); }
 .orow-shot {
   position: relative;
   width: 76px;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 400 / 560;
   border-radius: var(--r-input);
   overflow: hidden;
   background: var(--line);
@@ -1618,37 +1618,35 @@ button.option-hit:active { transform: scale(0.98); }
 .eyebrow {
   font-family: var(--font-mono);
   font-size: var(--t-11);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: var(--track-eyebrow);
   text-transform: uppercase;
-  color: var(--on-field-faint);
+  color: var(--accent-deep);
 }
 
 .hero-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--t-hero);
-  font-weight: 600;
+  font-weight: 400;
   line-height: var(--lh-hero);
   letter-spacing: var(--track-hero);
-  color: var(--on-field);
+  color: var(--ink);
   max-width: 17ch;
-  font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 144;
 }
 
 /* The resolution of the sentence, set in the italic, which is where
    Fraunces keeps most of its personality. */
 .hero-title em {
   font-style: italic;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--accent);
-  font-variation-settings: 'SOFT' 80, 'WONK' 1, 'opsz' 144;
 }
 
 .hero-sub {
   margin: 0;
   max-width: 50ch;
-  color: var(--on-field-soft);
+  color: var(--ink-soft);
   font-size: var(--t-17);
   line-height: var(--lh-body);
 }
@@ -1695,9 +1693,12 @@ button.option-hit:active { transform: scale(0.98); }
 }
 
 .panel-chaos {
-  background: #ffffff0a;
-  border: 1px solid var(--field-line);
-  color: var(--on-field);
+  /* Deliberately the dark one. The muddle on the left and the answer on the
+     right should not look like the same kind of place. */
+  background: linear-gradient(170deg, #0f4c5c, #0a3323);
+  border: 1px solid #0a332326;
+  color: #f1ece0;
+  box-shadow: var(--shadow);
 }
 
 .panel-clear {
@@ -1713,7 +1714,7 @@ button.option-hit:active { transform: scale(0.98); }
   text-transform: uppercase;
 }
 
-.panel-chaos .panel-label { color: var(--on-field-faint); }
+.panel-chaos .panel-label { color: #c5a79e; }
 .panel-clear .panel-label { color: var(--accent-deep); }
 
 .panel-chaos h3,
@@ -1722,7 +1723,7 @@ button.option-hit:active { transform: scale(0.98); }
   font-size: var(--t-20);
 }
 
-.panel-chaos h3 { color: var(--on-field); }
+.panel-chaos h3 { color: #fdfaef; }
 
 /* A generic group chat, not any particular app's interface. */
 .chat {
@@ -1742,15 +1743,15 @@ button.option-hit:active { transform: scale(0.98); }
 
 .bubble-them {
   align-self: flex-start;
-  background: #ffffff17;
-  color: var(--on-field);
+  background: #ffffff1f;
+  color: #f1ece0;
   border-bottom-left-radius: 5px;
 }
 
 .bubble-you {
   align-self: flex-end;
-  background: #d3968c33;
-  color: var(--on-field);
+  background: #d3968c4d;
+  color: #fff6f2;
   border-bottom-right-radius: 5px;
 }
 
@@ -1781,7 +1782,7 @@ button.option-hit:active { transform: scale(0.98); }
 .chat-note {
   margin: 0;
   font-size: var(--t-13);
-  color: var(--on-field-faint);
+  color: #a9bdae;
 }
 
 /* The same moment, answered. */
@@ -1925,7 +1926,7 @@ button.option-hit:active { transform: scale(0.98); }
   overflow: hidden;
   background: var(--card-deep);
   color: var(--ink);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 400 / 560;
   max-width: 320px;
 }
 
@@ -2019,7 +2020,6 @@ button.option-hit:active { transform: scale(0.98); }
   color: var(--ink-soft);
   font-style: italic;
   line-height: 1.4;
-  font-variation-settings: 'SOFT' 70, 'WONK' 1;
 }
 
 .voice-fields {
@@ -2050,6 +2050,90 @@ button.option-hit:active { transform: scale(0.98); }
   color: var(--ink-soft);
 }
 
+/* --- the other rooms this walks into ------------------------------------ */
+
+.uses {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.use-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.use-tile {
+  background: #fffdf5c7;
+  border: 1px solid var(--field-line);
+  border-radius: var(--r-card);
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  transition: transform var(--dur-press) var(--ease),
+    box-shadow var(--dur-press) var(--ease);
+}
+
+.use-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+/* The one everybody recognises gets the weight. */
+.use-tile[data-lead='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fdfaef;
+}
+
+.use-tile[data-lead='true'] h3 { color: #fdfaef; }
+.use-tile[data-lead='true'] p { color: #c6d3c4; }
+.use-tile[data-lead='true'] .use-art {
+  background: #ffffff1f;
+  color: var(--accent);
+}
+
+.use-art {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-chip);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.use-tile h3 {
+  margin: 0;
+  font-size: var(--t-20);
+  color: var(--ink);
+}
+
+.use-tile p {
+  margin: 0;
+  font-size: var(--t-13);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 860px) {
+  .use-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .use-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --- shown, not claimed -------------------------------------------------- */
 
 .shown {
@@ -2070,7 +2154,6 @@ button.option-hit:active { transform: scale(0.98); }
   color: var(--on-field);
   letter-spacing: var(--track-head);
   font-style: italic;
-  font-variation-settings: 'SOFT' 80, 'WONK' 1;
 }
 
 .shown-pair {
@@ -2099,25 +2182,25 @@ button.option-hit:active { transform: scale(0.98); }
 
 .frame {
   position: relative;
-  background: #ffffff0a;
+  background: #ffffffa6;
   border: 1px solid var(--field-line);
   border-radius: var(--r-card);
   padding: var(--s-5);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  color: var(--on-field);
+  color: var(--ink);
 }
 
 .frame h2 {
   margin: var(--s-2) 0 0;
   font-size: var(--t-20);
-  color: var(--on-field);
+  color: var(--ink);
 }
 
 .frame p {
   margin: 0;
-  color: var(--on-field-soft);
+  color: var(--ink-soft);
 }
 
 .frame-icon {
@@ -2127,15 +2210,15 @@ button.option-hit:active { transform: scale(0.98); }
   width: 40px;
   height: 40px;
   border-radius: var(--r-pill);
-  background: #d3968c2e;
-  color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
 }
 
 .frame-step {
   position: absolute;
   top: var(--s-4);
   right: var(--s-5);
-  color: var(--on-field-faint);
+  color: var(--ink-faint);
   font-family: var(--font-mono);
   font-size: var(--t-13);
 }
@@ -2159,20 +2242,20 @@ button.option-hit:active { transform: scale(0.98); }
   margin: var(--s-1) 0 0;
   font-size: var(--t-display);
   letter-spacing: var(--track-head);
-  color: var(--on-field);
+  color: var(--ink);
 }
 
 .sample-head p,
 .sample-foot {
   margin: 0;
-  color: var(--on-field-soft);
+  color: var(--ink-soft);
 }
 
 .below {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  border-top: 1px solid var(--field-line);
+  border-top: 1px solid var(--line);
   padding-top: var(--s-6);
   max-width: 62ch;
 }
@@ -2180,17 +2263,17 @@ button.option-hit:active { transform: scale(0.98); }
 .below h2 {
   margin: 0;
   font-size: var(--t-20);
-  color: var(--on-field);
+  color: var(--ink);
 }
 
 .below p {
   margin: 0;
   line-height: var(--lh-body);
-  color: var(--on-field-soft);
+  color: var(--ink-soft);
 }
 
 .below a {
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 @media (max-width: 960px) {

@@ -930,3 +930,92 @@ photographs of mehndi clothes, which is most of what this product holds.
 One correction the palette forced: the primary button started as white text
 on rosy brown, which is 2.4:1 and fails. It is dark green on rosy brown,
 which is 5.4:1.
+
+## D54. Fonts as dependencies, not a stylesheet trick
+
+The owner's read of the typography was that it looked "very AI-ish" and
+that I was "just playing with the built-in font styles". The second half
+was not quite true — `next/font/google` does self-host — but the first half
+landed, and the fix was to choose properly rather than to argue.
+
+Typefaces are now npm packages, pinned in `package-lock.json` and served
+from our own origin:
+
+- `@fontsource/instrument-serif` — display. One weight and one italic,
+  which is the discipline: headings get their presence from size and from
+  the italic, never from being thickened.
+- `@fontsource-variable/hanken-grotesk` — body. Warmer and rounder than
+  Inter, which every generated page arrives wearing.
+- `@fontsource/space-mono` — the small uppercase labels, where its slightly
+  odd shapes do real work.
+- `@fontsource/noto-nastaliq-urdu` — Urdu, now actually shipped rather than
+  hoped for from the reader's system.
+
+Fraunces went out with its `SOFT`/`WONK` axis settings; Instrument Serif has
+no such axes and the leftover `font-variation-settings` would have been dead
+CSS.
+
+## D55. The field turns light
+
+The dark aubergine of D46 became a dark green under the supplied palette,
+and the owner's verdict was that text on it was not readable and the whole
+thing looked "delish" rather than usable. Both fair.
+
+The field is now rose gold: a blush `#f4e6e1` warmed by a `#fbf0e6` wash at
+the top, with dark green `#0a3323` as the ink. That is a contrast ratio of
+roughly 12:1 for body text, against the squint-and-hope of light text on a
+saturated ground.
+
+Three consequences worth recording, because each one was a real change and
+not a recolour:
+
+- **The primary button is deep green, not rose.** Rose on blush is barely a
+  button. The earlier dark-field version had the opposite problem — white on
+  rosy brown at 2.4:1 — so this control has now been wrong in both
+  directions and is finally right at about 11:1.
+- **The chat panel stays dark on purpose.** The muddle on the left and the
+  answer on the right should not look like the same kind of place, so the
+  group-chat mock keeps the deep green gradient while everything around it
+  went light.
+- **`--on-field` now resolves to ink.** The name survives from the dark
+  design and every rule that used it kept working, which is the argument for
+  having named the token by its job rather than by its colour.
+
+## D56. Drawings, not photographs
+
+Real photographs of people in clothes were wrong twice over. They put
+strangers' faces on a page about choosing between objects, and the owner's
+reaction to them was that they "look very weirdish" and out of place — which
+they did, next to flat colour and a serif.
+
+`npm run art` now draws the demo artwork: flat silhouettes, no faces, no
+people, in the palette's own colours. SVG, a few hundred bytes each, crisp
+at any size, and regenerable when the palette moves again.
+
+Generating them with Figma AI was offered and approved, and I did not do it.
+An image model would have produced five illustrations with five slightly
+different ideas of line weight and perspective, which is exactly the
+out-of-place quality being complained about, and it would have spent the
+owner's credits to get there. Hand-drawn geometry is the cheaper and more
+consistent tool for four flat shapes. This is on the record because it is a
+case of not doing what was approved, and the owner can overrule it.
+
+## D57. Not a clothes app
+
+Every example in the product was an outfit: the demo session, the artwork,
+the hero. The owner pointed out that this quietly tells the reader Picksy is
+for clothes, when the same link settles a cake design, a wholesaler's stock
+list, or which sofa goes in the drawing room.
+
+So the tagline returns to **"One link. Everyone picks."** — plainer than
+"She's in the bazaar. You're not.", and the owner was right that it was the
+better line. The bazaar keeps the lead, because it is the scene everyone
+recognises, but it is now the first of six tiles rather than the whole
+pitch: the home business, retail and wholesale, furnishing a room, the group
+decision, and anything you can photograph.
+
+The demo session moved with it. It is now "Which one for the drawing room?"
+over a shelf of four ordinary objects — a cushion, a pot, a lamp, a chair —
+which demonstrates the region feature better than four suits ever did,
+because nobody has to know what they are looking at to understand that there
+are four of them and you can tap one.
