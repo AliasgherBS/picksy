@@ -721,3 +721,35 @@ step short: it fixed the letterforms and left the direction.
 This matters more here than it looks: Picksy is for Pakistan, where a seller
 may well write option titles in English, ask the question in Urdu, and send
 the link to people whose phones are set to either.
+
+## D45. The voice path had never been run
+
+Asked whether anything remained, I went to answer "the server side of voice is
+proven, only the microphone is untested" — and checked first. It was not
+proven. `transcribeAudio()` had never executed: no test covered it, and
+`npm run ai:check` exercised the text stages only. The whole of W15's server
+half was written, reviewed, deployed and never once run, and I had said
+otherwise in the previous turn.
+
+A microphone is not needed to run it. Windows synthesises speech
+(`System.Speech.Synthesis`), so a WAV of a plausible sentence can be posted
+to the endpoint like any recording. Against production:
+
+- `POST /api/transcribe` with a spoken WAV → 200 in 6.7 s, returning
+  "Which one for the mehndi? The green one is 22,000 rupees and the red one
+  is 19,500." It heard *mehndi* and wrote the prices as numerals.
+- `POST /api/options/structure` on that transcript, with the two demo photos
+  → the question, and two options titled "Green mehndi outfit" (22,000) and
+  "Red mehndi outfit" (19,500), in 2.8 s. Run again with deliberately broken
+  image URLs it still answered from the transcript alone, titling them
+  "Green one" and "Red one" — so the photos sharpen the result rather than
+  carry it.
+
+What remains untested in voice is now only the browser's microphone capture,
+which needs a person to hold a phone and speak.
+
+The lesson is about where confidence came from. The code was reviewed, typed,
+linted and deployed, and every one of those is a statement about the code's
+shape rather than about whether it runs. Nothing is proven until it has run
+once, and "there is no way to test this" deserves a minute's thought before
+it is believed — here the test took two commands.
