@@ -169,3 +169,32 @@ which is a vision call. Pixie shows the prompt on every uploaded option
 instead: it is one quiet pill, it costs nothing, and it works with the
 assistant switched off, which §10.3 requires of every path. The model's
 contribution (W17) is the *suggested boxes* inside the editor, on demand.
+
+## D17. The §10.2 model probe was static, not live
+
+§10.2 asks for a one-line probe that both model names still resolve before
+wiring the app. With no `OPENAI_API_KEY` there is no live probe to run.
+Instead both ids were checked against the installed provider catalogue in
+`@ai-sdk/openai`: `gpt-6.1-terra` and `gpt-6-luna` are both listed, so the
+plan's names stand and no substitution was needed. Nothing was recorded as a
+fallback because nothing had to be. Whoever first runs this with a key should
+watch the first call; `callStage` already returns `reason: 'provider'` rather
+than throwing if an id has since gone.
+
+Transcription has no name in the plan ("OpenAI transcription model"), so Pixie
+uses `gpt-4o-mini-transcribe`, the cheapest listed transcription model, which
+is what the $4 budget in §10.3 calls for.
+
+## D18. Fixtures do not spend anyone's quota
+
+`callStage` counts a call against the §11.3 daily per-IP quota *after* the
+fixture short circuit, not before. A fixture costs nothing, so charging for it
+would make the free demo path ration itself for no reason.
+
+## D19. `callStage` never throws
+
+Every stage returns either schema-valid data or one of three reasons: `quota`,
+`schema`, `provider`. §10.3 requires every AI feature to be an enhancement
+over a working manual path, and a function that throws invites a route to turn
+a slow model into an error screen. A caller that gets `ok: false` shows a
+quiet inline note and leaves the typed fields exactly as they are.
