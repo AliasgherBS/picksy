@@ -328,6 +328,11 @@ export async function callStage<S extends Stage>(
         output: Output.object({ schema }),
         maxOutputTokens: outputCap(which, stage),
         abortSignal: AbortSignal.timeout(budget),
+        // The ladder is the retry strategy. The SDK's own default of two
+        // retries with backoff would spend a rung's whole slice asleep,
+        // asking the same throttled model again, while the rung that would
+        // have answered never gets its turn (DECISIONS.md D40).
+        maxRetries: 0,
         instructions,
         messages: [{ role: 'user', content }],
         ...(providerTuning(which)
@@ -404,6 +409,7 @@ export async function transcribeAudio(
         model: transcriptionModel(which),
         audio,
         abortSignal: AbortSignal.timeout(budget),
+        maxRetries: 0,
         ...(options.mediaType ? { mediaType: options.mediaType } : {}),
       });
       const text = result.text.trim();

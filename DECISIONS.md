@@ -503,3 +503,34 @@ the describe stage answered through Gemini in 1.3 s with a data URL, and the
 regions stage answered on the deployment with a Blob URL.
 
 The migration was pointed out by the Roast My session.
+
+## D40. The SDK's own retries are off
+
+The AI SDK retries a failed call twice by default, with backoff. That is the
+right default for a single provider and the wrong one here, because Picksy
+already has a retry strategy and it is a better one: ask somebody else.
+
+The cost was hidden until it was measured. An early debug line read "Failed
+after 3 attempts" — one rung, three calls to the same throttled model, most
+of the time spent asleep between them. With the per-attempt caps from D37
+that is worse than wasteful: a rung spends its entire slice retrying a model
+that is not going to answer, and the rung that would have answered never gets
+its turn.
+
+So every model call sets `maxRetries: 0` and the ladder does the retrying,
+across providers rather than against one.
+
+Measured, with the Gemini key deliberately broken and the paid rung off, so
+the run is a pure measurement of how fast the free path gives up:
+
+| | before | after |
+| --- | --- | --- |
+| Gemini fails | 1.1 s | 0.4-1.1 s |
+| each OpenRouter model | 4.0 s (the cap, spent in backoff) | 0.3-1.1 s |
+| whole free path | 19.1 s | 1.2-2.5 s |
+
+The free rungs now cost about a second to rule out instead of nineteen, which
+is most of the ladder's budget handed back to the rung that answers.
+
+From the One of Us Is AI session, which hit it from the other direction: a
+throttled provider spending its whole slice asleep.

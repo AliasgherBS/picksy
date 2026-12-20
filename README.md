@@ -91,8 +91,9 @@ A rung that fails, or answers with something the schema refuses, hands the
 request to the next rung; the caller sees one answer and spends one unit of
 its daily quota either way. The whole ladder runs on a 27-second clock, under
 the 30 seconds every model route allows, and a free rung is never allowed to
-spend the paid rung's share — measured with the Gemini key broken, a complete
-answer still arrives in 12.9 s. Set `PICKSY_PAID_FALLBACK=0` to drop rung 3 and
+spend the paid rung's share. The SDK's own retries are off, because the
+ladder is the retry strategy: measured with the Gemini key broken, ruling out
+both free rungs takes 1.2-2.5 s, where it used to take 19. Set `PICKSY_PAID_FALLBACK=0` to drop rung 3 and
 never spend anything. With no keys at all, every stage uses fixtures.
 
 `npm run ai:check` asks each rung the same question with the other providers'
