@@ -685,3 +685,26 @@ trap is worth closing rather than remembering.
 Preferring the documented pair keeps local `.env.local` setups and the
 current deployment working exactly as they do now; the `KV_` names are only
 consulted when the documented ones are absent.
+
+## D44. The asker's words set their own direction
+
+Found by clicking, not by a test. A session whose question is in English,
+viewed with the page switched to Urdu, rendered as `?the shop` — the question
+mark jumped to the left-hand end of the line.
+
+Nothing was wrong with the translation or the RTL layout. The page is
+correctly `dir="rtl"` in Urdu, and in a right-to-left paragraph an English
+sentence's trailing punctuation belongs to the paragraph, so the browser puts
+it on the paragraph's trailing side. The bug is that the question is not part
+of the paragraph: it is the asker's own words, and they run whichever way
+*they* are written, not whichever way the viewer's interface runs.
+
+So the question, the option titles and the reasons people leave now carry
+`dir="auto"`, which takes direction from the text's own first strong
+character. An Urdu question reads right to left, an English one left to
+right, in either interface language. The surrounding page direction is
+unchanged.
+
+This matters more here than it looks: Picksy is for Pakistan, where a seller
+may well write option titles in English, ask the question in Urdu, and send
+the link to people whose phones are set to either.

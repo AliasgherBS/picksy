@@ -179,7 +179,12 @@ export function VoteIsland({
         dir={isRtl(locale) ? 'rtl' : 'ltr'}
       >
         <div className="stack" style={{ gap: 'var(--s-1)' }}>
-          <h1 className={locale === 'ur' ? 'question ur' : 'question'}>
+          {/* dir="auto": the question is the asker's own words, which may
+              not run the same way as the page around them (D44). */}
+          <h1
+            className={locale === 'ur' ? 'question ur' : 'question'}
+            dir="auto"
+          >
             {session.question}
           </h1>
           <p className="small muted nums">
@@ -309,7 +314,7 @@ export function VoteIsland({
                 <li key={index} className="small">
                   <span className="muted">{line.name ?? 'Someone'}</span>
                   {' — '}
-                  {line.reason}
+                  <span dir="auto">{line.reason}</span>
                 </li>
               ))}
             </ul>

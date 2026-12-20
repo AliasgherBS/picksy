@@ -73,7 +73,7 @@ export function OptionCard({
 
   const caption = body ?? (
     <span className="option-text">
-      <span className="option-title" lang={lang}>
+      <span className="option-title" lang={lang} dir="auto">
         {title?.trim() || `Option ${index + 1}`}
       </span>
       {price?.trim() ? (
