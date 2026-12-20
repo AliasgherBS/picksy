@@ -42,3 +42,6 @@ next-env.d.ts
 
 # picksy local-fallback uploads (no Blob credentials)
 /public/uploads
+
+.vercel
+.env*

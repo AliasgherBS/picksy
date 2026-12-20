@@ -132,74 +132,73 @@ and the landing page therefore seed the sample session on demand.
 
 `lib/env.ts` is the only file that reads `process.env`. Never commit `.env*`.
 
-## Taking it live
+## Live
 
-Nothing below has been run: this build was done on a machine with no GitHub CLI,
-no Vercel CLI and no credentials, so the repository is local-only and has never
-been deployed. These are the steps, in order, once those tools exist.
+Picksy is deployed: **https://picksy-amber.vercel.app**
 
-1. Install and sign in to both CLIs, once per machine:
-   ```powershell
-   npm i -g vercel
-   ```
-   ```powershell
-   gh auth login
-   ```
-   ```powershell
-   vercel login
-   ```
-2. Create the repository from this folder and push `main`:
-   ```powershell
-   gh repo create picksy --private --source=. --remote=origin --push
-   ```
-3. Link the Vercel project:
-   ```powershell
-   vercel link --yes --project picksy
-   ```
-4. Add the storage the real adapters expect:
-   ```powershell
-   vercel integration add upstash
-   ```
-   ```powershell
-   vercel blob store add picksy-images
-   ```
-5. Add the model key and the site URL to the project's environment. Use the
-   existing Ruko Zara OpenAI key:
-   ```powershell
-   vercel env add OPENAI_API_KEY production
-   ```
-   ```powershell
-   vercel env add NEXT_PUBLIC_SITE_URL production
-   ```
-6. Pull everything into a local `.env.local` and confirm the real adapters come
-   up — `/api/health` should report `upstash`, `vercel-blob` and `openai`:
-   ```powershell
-   vercel env pull .env.local
-   ```
-   ```powershell
-   npm run build
-   ```
-7. Deploy to production:
-   ```powershell
-   vercel --prod
-   ```
-8. Seed the sample session against the real store, so `/demo` is instant:
+| Piece | State |
+| --- | --- |
+| Vercel project | `picksy`, under `aliasgherbs-projects` |
+| Image storage | Vercel Blob store `picksy-images`, public access |
+| Models | All three keys set as Production secrets; ladder reports `gemini > openrouter > openai` |
+| Session store | **Not provisioned.** Falls back to the in-memory map, which does not work in production — see below |
+| Repository | Local only. `gh` is not installed on the build machine, so there is no remote |
+
+What was deployed with, for the record:
+
+```powershell
+npx -y vercel@latest link --yes --project picksy
+```
+
+```powershell
+npx -y vercel@latest blob create-store picksy-images --access public --yes
+```
+
+```powershell
+npx -y vercel@latest --prod --yes
+```
+
+`blob create-store` links the store to the project and writes
+`BLOB_READ_WRITE_TOKEN` into Production, Preview and Development by itself.
+Keys go in with the value on stdin, one per environment:
+
+```powershell
+"$env:GEMINI_API_KEY" | npx -y vercel@latest env add GEMINI_API_KEY production --sensitive
+```
+
+### The one thing still missing: Redis
+
+`/api/health` on the deployment reports `"store":"memory"`, and an in-memory
+store cannot work on Vercel. Next puts pages and route handlers in separate
+functions, each with its own memory, so a session created by one is invisible
+to the other. Measured on the live deployment, same session, seconds apart:
+`GET /api/session/<id>` answered 200 three times out of three while
+`GET /s/<id>` answered 404 four times out of four.
+
+Provisioning Upstash needs one browser click from the account owner, because
+Vercel will not accept marketplace terms from a CLI:
+
+```powershell
+npx -y vercel@latest integration add upstash/upstash-kv --non-interactive --name picksy-redis --billing-plan free
+```
+
+It answers `integration_terms_acceptance_required` with a `verification_uri`.
+Once the terms are accepted, re-run that same command, then redeploy. The
+store adapter needs no code change: `lib/env.ts` switches to Upstash the
+moment `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` exist.
+
+### After that
+
+1. Redeploy and confirm `/api/health` reports `"store":"upstash"`.
+2. Seed the sample session against the real store so `/demo` is instant:
    ```powershell
    npm run seed:demo
    ```
-9. Walk the §15.2 checklist in PLAN.md on a real phone, on mobile data: compose
-   with six camera photos, compose by voice, compose with the microphone blocked,
-   vote from three devices, mark four regions in one photo, paste the link into
-   WhatsApp and check the preview, close the session, delete it.
-10. Put the production URL in this README and in `NEXT_PUBLIC_SITE_URL`.
-
-## What is not done
-
-- **No repository, no deployment.** Steps 1–10 above have never been run.
-- **No real-device pass.** The responsive work was done at 360, 390, 414, 768,
-  1024, 1280 and 1440 px with browser viewport emulation. A real Android phone
-  and a real iPhone are still owed, particularly for the sticky footer against
-  the iOS URL bar and for Nastaliq rendering.
-- **The AI stages have only ever run against fixtures.** The prompts, schemas
-  and the `callStage` wrapper are complete and tested, but no request has gone
-  to a provider, so prompt quality is unproven.
+3. Walk the §15.2 checklist in PLAN.md on a real phone, on mobile data:
+   compose with six camera photos, compose by voice, compose with the
+   microphone blocked, vote from three devices, mark four regions in one
+   photo, paste the link into WhatsApp and check the preview, close the
+   session, delete it.
+4. If the code should live on GitHub, install `gh` and run
+   `gh repo create picksy --private --source=. --remote=origin --push`. The
+   deployment does not need it.
