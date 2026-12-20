@@ -15,13 +15,16 @@ import type { DescribeOutput, RegionsOutput, StructureOutput } from './schemas.t
 export const FIXTURE_TRANSCRIPT =
   'Option one is the green one, eighteen thousand. Option two is grey, twenty-two. I like the green.';
 
+/* Deliberately not all clothes: the offline fixtures are the first thing a
+   developer sees with no keys set, and they should not teach anyone that
+   this is an app for choosing outfits (DECISIONS.md D57). */
 const TITLES = [
-  { title: 'Green with gold work', price: '18,000', note: 'My favourite' },
+  { title: 'Green, gold trim', price: '18,000', note: 'My favourite' },
   { title: 'Grey, plain', price: '22,000', note: null },
-  { title: 'Blue, light work', price: '15,000', note: null },
+  { title: 'The blue one', price: '15,000', note: null },
   { title: 'Deep red', price: '19,000', note: null },
   { title: 'Black, simple', price: '12,000', note: null },
-  { title: 'Cream, heavy dupatta', price: '26,000', note: null },
+  { title: 'Cream, the big one', price: '26,000', note: null },
 ];
 
 export function fixtureTranscript(): string {
@@ -30,7 +33,7 @@ export function fixtureTranscript(): string {
 
 export function fixtureStructure(optionCount: number): StructureOutput {
   return {
-    question: 'Which jora for the mehndi?',
+    question: 'Which one should we go with?',
     options: TITLES.slice(0, Math.max(0, Math.min(optionCount, TITLES.length))).map(
       (entry, index) => ({ index, ...entry }),
     ),
