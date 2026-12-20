@@ -15,7 +15,7 @@ const STRIP = [
   '/demo/armchair-green.svg',
   '/demo/lamp-clay.svg',
   '/demo/pot-deep.svg',
-  '/demo/armchair-rust.svg',
+  '/demo/red-kurti.svg',
 ];
 
 export default async function Image() {

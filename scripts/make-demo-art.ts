@@ -27,6 +27,27 @@ const ROSE = '#b4645a';
 const DEEP = '#0f4c5c';
 const CLAY = '#c9885e';
 
+/** A kurta on a hanger, seen head on. The demo's subject: clothes are the
+    scene everyone recognises, and the use-case tiles carry the rest. */
+function garment(cloth: string, trim: string): string {
+  const body = [
+    'M150,250', 'L104,286 L90,414 L132,426',
+    'L118,674 L282,674', 'L268,426 L310,414 L296,286',
+    'L250,250', 'Q200,302 150,250 Z',
+  ].join(' ');
+  return `    <path d="M200,222 C200,198 180,194 180,178" fill="none" stroke="${INK}"
+      stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+    <path d="M146,252 L200,218 L254,252" fill="none" stroke="${INK}"
+      stroke-width="8" stroke-linejoin="round" opacity="0.45"/>
+    <path d="${body}" fill="${cloth}"/>
+    <path d="M108,586 L292,586" stroke="${trim}" stroke-width="16"
+      stroke-linecap="round" opacity="0.85"/>
+    <path d="M104,642 L296,642" stroke="${trim}" stroke-width="9"
+      stroke-linecap="round" opacity="0.6"/>
+    <path d="M200,302 L200,470" stroke="${trim}" stroke-width="7"
+      stroke-linecap="round" opacity="0.5"/>`;
+}
+
 /** An armchair, seen head on. */
 function armchair(cloth: string, trim: string): string {
   return `    <path d="M96,250 h208 a30,30 0 0 1 30,30 v96 h-268 v-96 a30,30 0 0 1 30,-30 z"
@@ -48,13 +69,6 @@ function lamp(cloth: string, trim: string): string {
     <ellipse cx="200" cy="466" rx="74" ry="18" fill="${trim}"/>`;
 }
 
-/** A cushion. */
-function cushion(cloth: string, trim: string): string {
-  return `    <rect x="78" y="258" width="244" height="214" rx="34" fill="${cloth}"/>
-    <rect x="112" y="292" width="176" height="146" rx="20" fill="none"
-      stroke="${trim}" stroke-width="9" opacity="0.8"/>`;
-}
-
 /** A round pot. */
 function pot(cloth: string, trim: string): string {
   return `    <path d="M200,246 c-78,0 -112,56 -112,116 c0,62 50,110 112,110
@@ -68,12 +82,12 @@ function pot(cloth: string, trim: string): string {
 type Draw = (cloth: string, trim: string) => string;
 
 const W = 400;
-const H = 560;
+const H = 370;
 
 /* Every drawing above is authored inside a 400 × 640 box whose content sits
    around (200, 358). Placing one means moving that point where we want it. */
 const ART_CX = 200;
-const ART_CY = 358;
+const ART_CY = 446;
 
 function place(draw: Draw, cloth: string, trim: string, cx: number, cy: number, scale: number): string {
   const x = cx - ART_CX * scale;
@@ -93,9 +107,7 @@ ${inner}
 
 /** One object, centred, filling its card. */
 function single(name: string, draw: Draw, cloth: string, trim: string): [string, string] {
-  const floor = `  <path d="M60,452 h280" stroke="${INK}" stroke-width="7"
-    stroke-linecap="round" opacity="0.25"/>`;
-  return [name, page(`${place(draw, cloth, trim, 200, 270, 0.95)}\n${floor}`)];
+  return [name, page(place(draw, cloth, trim, 200, 205, 0.58))];
 }
 
 /**
@@ -105,12 +117,12 @@ function single(name: string, draw: Draw, cloth: string, trim: string): [string,
  * boxed over these four, so the numbers there and the geometry here have
  * to be changed together.
  */
-function shelfOfFour(): [string, string] {
+function rackOfFour(): [string, string] {
   const cells: [Draw, string, string][] = [
-    [cushion, MOSS, '#0a3323'],
-    [pot, ROSE, '#7d4038'],
-    [lamp, CLAY, '#8a5733'],
-    [armchair, DEEP, '#d3968c'],
+    [garment, MOSS, '#0a3323'],
+    [garment, ROSE, '#7d4038'],
+    [garment, CLAY, '#8a5733'],
+    [garment, DEEP, '#d3968c'],
   ];
   const grid = cells
     .map(([draw, cloth, trim], index) =>
@@ -118,22 +130,23 @@ function shelfOfFour(): [string, string] {
         draw,
         cloth,
         trim,
-        100 + (index % 2) * 200,
-        170 + Math.floor(index / 2) * 280,
-        0.52,
+        50 + index * 100,
+        233,
+        0.43,
       ),
     )
     .join('\n');
 
-  const shelves = `  <path d="M24,244 h352 M24,524 h352" stroke="${INK}"
-    stroke-width="7" stroke-linecap="round" opacity="0.28"/>`;
-  return ['shelf-of-four', page(`${grid}\n${shelves}`)];
+  const rail = `  <path d="M16,118 h368" stroke="${INK}"
+    stroke-width="8" stroke-linecap="round" opacity="0.3"/>`;
+  return ['rack-of-four', page(`${rail}\n${grid}`)];
 }
 
 const FILES: [string, string][] = [
-  shelfOfFour(),
+  rackOfFour(),
+  single('green-jora', garment, MOSS, '#0a3323'),
+  single('red-kurti', garment, ROSE, '#7d4038'),
   single('armchair-green', armchair, MOSS, '#0a3323'),
-  single('armchair-rust', armchair, ROSE, '#7d4038'),
   single('lamp-clay', lamp, CLAY, '#8a5733'),
   single('pot-deep', pot, DEEP, '#d3968c'),
 ];

@@ -60,10 +60,10 @@ const POWERS = [
     regions in lib/demo.ts, so the landing page and the live sample below
     it tell the same story. */
 const DEMO_BOXES = [
-  { id: 1, x: 4, y: 19, w: 43, h: 23, lit: false },
-  { id: 2, x: 53, y: 19, w: 43, h: 23, lit: false },
-  { id: 3, x: 4, y: 69, w: 43, h: 23, lit: true },
-  { id: 4, x: 53, y: 69, w: 43, h: 23, lit: false },
+  { id: 1, x: 1, y: 30, w: 23, h: 60, lit: false },
+  { id: 2, x: 26, y: 30, w: 23, h: 60, lit: false },
+  { id: 3, x: 51, y: 30, w: 23, h: 60, lit: true },
+  { id: 4, x: 76, y: 30, w: 23, h: 60, lit: false },
 ];
 
 const WAVE_HEIGHTS = [30, 55, 80, 45, 70, 35, 90, 50, 25, 65, 40, 75, 30, 60, 45];
@@ -125,7 +125,7 @@ export default async function Home() {
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <span className="mark">
-            <PicksyMark size={26} /> picksy
+            <PicksyMark size={34} /> picksy
           </span>
           <Link className="btn btn-quiet" href="/privacy">
             Privacy
@@ -277,17 +277,17 @@ export default async function Home() {
             <article className="power">
               <span className="power-tag">Tap inside the photo</span>
               <p>
-                One photo of the whole shelf. Mark what is in it once, and
+                One photo of the whole rack. Mark what is in it once, and
                 everyone who opens the link taps the exact item — even when
                 two of them are nearly the same colour.
               </p>
               <div className="power-demo">
                 <div className="region-demo">
                   <Image
-                    src="/demo/shelf-of-four.svg"
-                    alt="A shelf with four different things on it, each marked with a box"
+                    src="/demo/rack-of-four.svg"
+                    alt="Four outfits on a rack, each marked with a box"
                     width={400}
-                    height={560}
+                    height={370}
                   />
                   {DEMO_BOXES.map((box) => (
                     <span key={box.id}>
@@ -314,7 +314,7 @@ export default async function Home() {
                     </span>
                   ))}
                   <span className="region-demo-caption">
-                    Chachi tapped the lamp
+                    Chachi tapped the orange one
                   </span>
                 </div>
               </div>

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <Link className="mark" href="/">
-            <PicksyMark size={20} /> picksy
+            <PicksyMark size={28} /> picksy
           </Link>
           <Link className="btn btn-quiet" href="/new">
             Ask people

@@ -1019,3 +1019,59 @@ over a shelf of four ordinary objects — a cushion, a pot, a lamp, a chair —
 which demonstrates the region feature better than four suits ever did,
 because nobody has to know what they are looking at to understand that there
 are four of them and you can tap one.
+
+## D58. The logo is traced, not redrawn
+
+The owner supplied artwork: a bold question mark read as a face in profile —
+the counter is its eye, the dot is a card with a clothes hanger, and a cursor
+arrow sits at the jaw. The question, the thing being chosen, and the act of
+choosing, in one shape. It is a much better mark than the four-squares grid
+of D48, which only ever described a feature.
+
+I tried twice to redraw it by hand from the picture and failed twice: the
+first attempt was a rounded head-shaped blob with no counter at all, the
+second a detached horseshoe with the facial plates floating beside it.
+Authoring bezier curves blind against a reference is guessing, and it was
+not converging.
+
+So `npm run logo` traces the artwork itself (`scripts/trace-logo.py`):
+classify every pixel as plum, pink or background, follow the crack boundary
+of each region into closed rings, simplify with Ramer–Douglas–Peucker, then
+fit Catmull-Rom curves that keep turns sharper than 52° as hard corners —
+the mark has both soft curves and chunky angles and needed to keep both.
+
+Three things that had to be got right, each of which was wrong first:
+
+- **A closed ring collapses under plain RDP.** Feeding it a path whose start
+  equals its end gives a zero-length baseline, every point measures zero
+  distance from it, and the whole loop simplifies to two points. Every ring
+  came back as a straight line. It now splits each ring at its far side and
+  simplifies the two arcs.
+- **Plum draws over pink, not under.** Plum is the outline, the hard shadow,
+  the eye and the hanger — all of it sits on top of flat pink. Drawing pink
+  last buried the hanger completely.
+- **One morphological iteration, not two.** Two closed over the hanger's thin
+  strokes before tracing even began.
+
+The output is written twice: `public/brand/picksy-mark.svg` and
+`components/mark.ts`, which `PicksyMark` and `app/icon.svg` both use, so the
+header mark and the favicon cannot drift. `app/apple-icon.tsx` rasterises the
+same paths at build time, because Apple's icon slot will not take an SVG and
+a hand-made PNG copy would have been a third version to keep in step.
+
+One limit worth stating: this mark carries real detail, so below about 28px
+it reads as a pink smudge. The header, the verdict card and the privacy page
+were all sized up to suit it. A 16px favicon is inherently lossy here.
+
+## D59. Clothes stay the example
+
+D57 moved the demo to a shelf of furniture, on the reasoning that generic
+objects prove the product is not clothes-only. The owner's correction: that
+threw away the attractive, recognisable case to make a point better made
+elsewhere. The mother-and-daughter bazaar scenario is the main use case and
+the one that sells.
+
+So the demo and the landing page's region demo are outfits again — four on a
+rack, plus a green jora and a red kurti — and the six use-case tiles remain
+the only place the other scenarios are named. Breadth belongs in the tiles;
+the example should be the case people recognise.

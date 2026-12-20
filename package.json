@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test test/*.test.ts",
+    "logo": "python scripts/trace-logo.py",
     "art": "node --experimental-strip-types scripts/make-demo-art.ts",
     "seed:demo": "node --experimental-strip-types scripts/seed-demo.ts",
     "make:icons": "node --experimental-strip-types scripts/make-icons.ts",

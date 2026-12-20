@@ -652,7 +652,7 @@ button.option-hit:active { transform: scale(0.98); }
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 400 / 560;
+  aspect-ratio: 400 / 370;
   background: var(--line);
 }
 
@@ -801,7 +801,7 @@ button.option-hit:active { transform: scale(0.98); }
 .orow-shot {
   position: relative;
   width: 76px;
-  aspect-ratio: 400 / 560;
+  aspect-ratio: 400 / 370;
   border-radius: var(--r-input);
   overflow: hidden;
   background: var(--line);
@@ -1926,7 +1926,7 @@ button.option-hit:active { transform: scale(0.98); }
   overflow: hidden;
   background: var(--card-deep);
   color: var(--ink);
-  aspect-ratio: 400 / 560;
+  aspect-ratio: 400 / 370;
   max-width: 320px;
 }
 

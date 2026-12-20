@@ -347,7 +347,7 @@ export function VerdictCard({
     <main className="wrap verdict-page">
       <article className="verdict" lang={locale} dir={isRtl(locale) ? 'rtl' : 'ltr'}>
         <header className="verdict-head">
-          <PicksyMark size={26} />
+          <PicksyMark size={34} />
           <p className="small muted">{session.question}</p>
         </header>
 
