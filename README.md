@@ -145,7 +145,7 @@ Picksy is deployed: **https://picksy-amber.vercel.app**
 | Image storage | Vercel Blob store `picksy-images`, public access |
 | Models | All three keys set as Production secrets; ladder reports `gemini > openrouter > openai` |
 | Session store | **Not provisioned.** Falls back to the in-memory map, which does not work in production — see below |
-| Repository | Local only. `gh` is not installed on the build machine, so there is no remote |
+| Repository | [AliasgherBS/picksy](https://github.com/AliasgherBS/picksy), private. Vercel builds from `master` on every push |
 
 What was deployed with, for the record:
 
@@ -202,6 +202,6 @@ moment `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` exist.
    microphone blocked, vote from three devices, mark four regions in one
    photo, paste the link into WhatsApp and check the preview, close the
    session, delete it.
-4. If the code should live on GitHub, install `gh` and run
-   `gh repo create picksy --private --source=. --remote=origin --push`. The
-   deployment does not need it.
+4. Deployments now come from GitHub: pushing to `master` builds production,
+   and any other branch gets a preview URL. To deploy from the working tree
+   instead, `npx vercel --prod --yes` still works and bypasses git entirely.
