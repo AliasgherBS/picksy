@@ -561,6 +561,18 @@ retryable failure — asked for one `generateText` call:
 | SDK default | 3 | 6,091 ms |
 | `maxRetries: 0` | 1 | 5 ms |
 
+The Roast My session built the same probe against its own ladder, without
+seeing this code, and got 3 requests and 6.1 s. Two implementations that
+share no code arriving at the same figure is better evidence than either run
+on its own, and it is the reason this is recorded as a property of the SDK
+rather than a quirk of Picksy's ladder. Neither of us could have claimed that
+alone.
+
+The general form of the trap, since a 400 and a 401 fell into it
+independently: **a bad key is a 4xx, a 4xx is never retried, so any probe
+built on one measures nothing.** To measure a retry you need a failure the
+SDK will actually retry.
+
 **End to end**, same ladder, same caps, the retry setting the only thing
 changed, Gemini broken and the paid rung off:
 
