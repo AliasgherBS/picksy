@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { OptionCard } from '@/components/option-card';
 import { OptionGrid } from '@/components/option-grid';
 import { Field } from '@/components/field';
@@ -64,9 +65,10 @@ export function VoteIsland({
   const [zoomed, setZoomed] = useState<Option | null>(null);
 
   useEffect(() => {
-    if (!name) setName(friendlyName());
-    // Only ever fills an empty box, and only once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // A random name cannot be chosen during render without a hydration
+    // mismatch, so it fills the empty box once, on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setName((current) => current || friendlyName());
   }, []);
 
   const closed = tally.closed || session.closedAt !== null;
@@ -115,7 +117,18 @@ export function VoteIsland({
     } finally {
       setSending(false);
     }
-  }, [chosen, chosenRegion, closed, locale, name, reason, sending, session.id, toast]);
+  }, [
+    chosen,
+    chosenRegion,
+    closed,
+    locale,
+    name,
+    reason,
+    sending,
+    session.id,
+    setTally,
+    toast,
+  ]);
 
   return (
     <>
@@ -378,9 +391,9 @@ function OwnerControls({
   closed: boolean;
   locale: Locale;
 }) {
+  const router = useRouter();
   const toast = useToast();
   const [working, setWorking] = useState(false);
-
   const [confirming, setConfirming] = useState(false);
 
   const close = async () => {
@@ -405,7 +418,7 @@ function OwnerControls({
       body: JSON.stringify({ ownerKey }),
     });
     setWorking(false);
-    if (response.ok) window.location.assign('/');
+    if (response.ok) router.replace('/');
     else toast(t('err.generic', locale), 'warn');
   };
 

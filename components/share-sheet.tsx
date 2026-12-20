@@ -35,6 +35,9 @@ export function ShareSheet({
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
+    // The origin and the share capability are both browser facts, so neither
+    // can be read during render without a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUrl(shareableUrl(sessionId));
     setCanShare(typeof navigator !== 'undefined' && 'share' in navigator);
   }, [sessionId]);

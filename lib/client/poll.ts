@@ -39,13 +39,15 @@ export function usePoll<T>(
   const [stopped, setStopped] = useState(false);
 
   const etag = useRef<string | null>(null);
-  const lastChange = useRef(Date.now());
+  // Set on mount, not during render: Date.now() in a render body is impure.
+  const lastChange = useRef(0);
   const timer = useRef<number | null>(null);
   const alive = useRef(true);
 
   useEffect(() => {
     if (!enabled) return;
     alive.current = true;
+    if (lastChange.current === 0) lastChange.current = Date.now();
 
     const clear = () => {
       if (timer.current !== null) window.clearTimeout(timer.current);

@@ -10,8 +10,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import NextImage from 'next/image';
-import { Camera, Image as ImageIcon, Pin, Plus, Spinner, X } from '@/components/icons';
+import { Camera, Image as ImageIcon, Pin, Plus, Sparkle, Spinner, X } from '@/components/icons';
 import { RegionEditor } from '@/components/region-editor';
 import { MicButton } from '@/components/mic-button';
 import { useToast } from '@/components/toast';
@@ -52,6 +53,8 @@ export function Compose({ uploadMode }: Props) {
   const [creating, setCreating] = useState(false);
   const [marking, setMarking] = useState<string | null>(null);
   const [transcript, setTranscript] = useState('');
+  const [thinking, setThinking] = useState<'structure' | 'describe' | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -59,8 +62,10 @@ export function Compose({ uploadMode }: Props) {
   /* --- draft (§7.1 P9) -------------------------------------------------- */
 
   useEffect(() => {
-    const saved = loadDraft();
-    if (saved) setDraft(saved);
+    // localStorage does not exist on the server, so the restore cannot happen
+    // during render without a hydration mismatch. One pass, once, on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft((current) => loadDraft() ?? current);
     setRestored(true);
   }, []);
 
@@ -87,6 +92,29 @@ export function Compose({ uploadMode }: Props) {
   );
 
   /* --- adding photographs (§7.1 P2, P3) --------------------------------- */
+
+  const uploadOne = useCallback(
+    async (file: File, localId: string) => {
+      try {
+        const result = await uploadImage(file, uploadMode);
+        patchOption(localId, {
+          url: result.url,
+          width: result.width,
+          height: result.height,
+          aiUrl: result.aiUrl,
+          failed: undefined,
+        });
+      } catch (error) {
+        const message =
+          error instanceof UploadError
+            ? error.message
+            : t('err.generic');
+        // Never silently drop: the row stays and shows a retry chip (§7.1 P3).
+        patchOption(localId, { failed: message });
+      }
+    },
+    [patchOption, uploadMode],
+  );
 
   const addFiles = useCallback(
     async (files: FileList | File[]) => {
@@ -131,31 +159,7 @@ export function Compose({ uploadMode }: Props) {
         void uploadOne(file, localId).finally(() => setBusy((n) => n - 1));
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [draft.options.length, toast, uploadMode],
-  );
-
-  const uploadOne = useCallback(
-    async (file: File, localId: string) => {
-      try {
-        const result = await uploadImage(file, uploadMode);
-        patchOption(localId, {
-          url: result.url,
-          width: result.width,
-          height: result.height,
-          aiUrl: result.aiUrl,
-          failed: undefined,
-        });
-      } catch (error) {
-        const message =
-          error instanceof UploadError
-            ? error.message
-            : t('err.generic');
-        // Never silently drop: the row stays and shows a retry chip (§7.1 P3).
-        patchOption(localId, { failed: message });
-      }
-    },
-    [patchOption, uploadMode],
+    [draft.options.length, toast, uploadOne],
   );
 
   const retry = useCallback(() => {
@@ -223,6 +227,118 @@ export function Compose({ uploadMode }: Props) {
     if (to !== from) move(from, to);
   };
 
+
+  /* --- the assistant (§10.1 stages B and C) ----------------------------- */
+
+  /**
+   * One utterance to per-option fields, bound by index. Only ever *fills*:
+   * a field the picker has already typed into is left exactly as it is, so
+   * the assistant can never undo someone's correction (§7.1 P5).
+   */
+  const structure = useCallback(
+    async (text: string) => {
+      const options = draft.options.filter((option) => option.url);
+      if (options.length === 0) return;
+      setThinking('structure');
+      setAiNote(null);
+      try {
+        const response = await fetch('/api/options/structure', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            transcript: text,
+            options: options.map((option, index) => ({
+              index,
+              url: option.aiUrl ?? option.url,
+            })),
+          }),
+        });
+        if (!response.ok) {
+          setAiNote(t('ai.busy', draft.locale));
+          return;
+        }
+        const filled = (await response.json()) as {
+          question: string | null;
+          options: { index: number; title: string | null; price: string | null; note: string | null }[];
+          degraded?: string;
+          message?: string;
+        };
+        if (filled.degraded) {
+          setAiNote(filled.message ?? t('ai.busy', draft.locale));
+          return;
+        }
+        setDraft((current) => {
+          const next = current.options.map((option, index) => {
+            const found = filled.options.find((one) => one.index === index);
+            if (!found) return option;
+            return {
+              ...option,
+              title: option.title.trim() || (found.title ?? ''),
+              price: option.price.trim() || (found.price ?? ''),
+              note: option.note.trim() || (found.note ?? ''),
+              aiFilled:
+                option.aiFilled ||
+                Boolean(found.title && !option.title.trim()) ||
+                Boolean(found.note && !option.note.trim()),
+            };
+          });
+          return {
+            ...current,
+            question: current.question.trim() || (filled.question ?? ''),
+            options: next,
+          };
+        });
+      } catch {
+        setAiNote(t('ai.busy', draft.locale));
+      } finally {
+        setThinking(null);
+      }
+    },
+    [draft.locale, draft.options],
+  );
+
+  /** Fill every option that still has no title, from its photograph alone. */
+  const describeMissing = useCallback(async () => {
+    const blanks = draft.options.filter(
+      (option) => option.url && !option.title.trim(),
+    );
+    if (blanks.length === 0) return;
+    setThinking('describe');
+    setAiNote(null);
+    let filled = 0;
+    for (const option of blanks) {
+      try {
+        const response = await fetch('/api/options/describe', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url: option.aiUrl ?? option.url }),
+        });
+        if (!response.ok) continue;
+        const answer = (await response.json()) as {
+          title: string | null;
+          note: string | null;
+          degraded?: string;
+          message?: string;
+        };
+        if (answer.degraded) {
+          setAiNote(answer.message ?? t('ai.busy', draft.locale));
+          break;
+        }
+        if (!answer.title) continue;
+        filled += 1;
+        patchOption(option.localId, {
+          title: answer.title,
+          note: option.note.trim() || (answer.note ?? ''),
+          aiFilled: true,
+        });
+      } catch {
+        // One photo failing must not stop the rest.
+      }
+    }
+    if (filled === 0 && !aiNote) setAiNote(t('ai.busy', draft.locale));
+    setThinking(null);
+  }, [aiNote, draft.locale, draft.options, patchOption]);
+
   /* --- creating the session (§7.1 P9) ----------------------------------- */
 
   const ready =
@@ -287,9 +403,9 @@ export function Compose({ uploadMode }: Props) {
     <>
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
-          <a className="mark" href="/">
+          <Link className="mark" href="/">
             pixie
-          </a>
+          </Link>
           <LocaleToggle
             locale={draft.locale}
             onChange={(locale) => patch({ locale })}
@@ -327,12 +443,34 @@ export function Compose({ uploadMode }: Props) {
           <section className="panel stack voice">
             <MicButton
               locale={draft.locale}
-              onText={(text) => setTranscript(text)}
+              busy={thinking === 'structure'}
+              onText={(text) => {
+                setTranscript(text);
+                void structure(text);
+              }}
               onError={(message) => toast(message, 'warn')}
             />
             {transcript ? (
               <p className="small muted transcript">{transcript}</p>
             ) : null}
+            {draft.options.some(
+              (option) => option.url && !option.title.trim(),
+            ) ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void describeMissing()}
+                disabled={thinking !== null}
+              >
+                {thinking === 'describe' ? (
+                  <Spinner size={18} />
+                ) : (
+                  <Sparkle size={18} />
+                )}
+                {t('compose.ai', draft.locale)}
+              </button>
+            ) : null}
+            {aiNote ? <p className="small field-hint">{aiNote}</p> : null}
           </section>
         ) : null}
 

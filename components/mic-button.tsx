@@ -42,8 +42,10 @@ export function MicButton({
   const [typed, setTyped] = useState('');
   const handle = useRef<RecorderHandle | null>(null);
 
-  // §10.5: capability check at mount, never a user-agent sniff.
+  // §10.5: capability check at mount, never a user-agent sniff. It has to be
+  // an effect: the server cannot know what this browser can record.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(recordingSupported());
   }, []);
 
