@@ -208,3 +208,30 @@ server module. `lib/limits.ts` imports nothing at all, so it is browser-safe
 by construction, and it joins `lib/language.ts` and `lib/ids.ts` on the short
 list in `test/boundaries.test.ts`. Keeping one copy is what stops the two
 sides drifting apart.
+
+## D21. A dismissed suggestion is editor state, not draft state
+
+§W17 requires that a bad suggested box can be waved away without blocking
+manual drawing. The dismissal lives in `RegionEditor` as a list of ids and
+never reaches the draft, because a suggestion the picker rejected is not a
+fact about the session — it is a fact about one visit to the editor. Every
+run of "Find them for me" mints fresh ids, so a later suggestion in the same
+place is offered again rather than silently suppressed.
+
+## D22. The verdict card is drawn twice
+
+Once as DOM, for the page, and once onto a 1080×1350 canvas, for the
+download. The alternative was a DOM-to-image library, and §2 of the plan
+rules out dependencies that only save keystrokes. Two renderings is more code
+than one, but the canvas version is the only one that produces a real PNG a
+person can forward, and it keeps the on-screen card free to be responsive
+while the exported card stays a fixed, predictable size at WhatsApp's
+compression.
+
+## D23. The exported card crops to the winning region
+
+When voters tapped a region inside the winning photograph, the card shows
+that crop rather than the whole photo, with the region's label underneath.
+This is the §5.1 feature paying off at the end of the flow: the answer to
+"which of these four" is a picture of the one, not a picture of the four with
+a note attached.
