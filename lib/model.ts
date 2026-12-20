@@ -152,6 +152,47 @@ function outputCap(which: AiProvider, stage: Stage) {
   return MAX_OUT[stage] * (which === 'openrouter' ? 24 : 6);
 }
 
+/**
+ * How long one attempt may take, and how long the whole ladder may take
+ * (DECISIONS.md D37). Every route that reaches a model declares
+ * `maxDuration = 30`, so the ladder has to finish inside that with room for
+ * the response — a rung that hangs must not eat the next rung's turn.
+ *
+ * OpenRouter is kept on a short leash deliberately: it is on the ladder for
+ * cost, not for quality, and a free pool that is having a bad afternoon
+ * should cost a few seconds rather than the whole request.
+ */
+const LADDER_BUDGET_MS = 27_000;
+const ATTEMPT_BUDGET_MS: Record<AiProvider, number> = {
+  // Finding the items inside a photograph is the slowest thing Picksy asks
+  // of a model: measured at 8-13 s on the free tier, so the cap has to be
+  // comfortably above that or the good answer gets cut off.
+  gemini: 16_000,
+  openrouter: 4_000,
+  // Measured at 2.4-5.6 s, so this is room to spare rather than a target.
+  openai: 11_000,
+};
+/** At most this many model ids per rung, however many the table lists. */
+const ATTEMPTS_PER_RUNG = 2;
+
+/**
+ * How long this attempt may run. A free rung is not allowed to spend the
+ * paid rung's share: if OpenAI is still to come, everything before it has to
+ * finish early enough to leave OpenAI its full turn. Otherwise a free pool
+ * having a bad afternoon would starve the one rung that was going to work.
+ */
+function attemptBudget(
+  which: AiProvider,
+  later: readonly { which: AiProvider }[],
+  ladderEndsAt: number,
+): number {
+  const paidToCome = later.some((rest) => rest.which === 'openai');
+  const until = paidToCome
+    ? ladderEndsAt - ATTEMPT_BUDGET_MS.openai
+    : ladderEndsAt;
+  return Math.min(ATTEMPT_BUDGET_MS[which], until - Date.now());
+}
+
 /** Thinking off: these are extraction tasks, and it only eats the cap. */
 function providerTuning(which: AiProvider) {
   if (which !== 'gemini') return undefined;
@@ -234,16 +275,27 @@ export async function callStage<S extends Stage>(
   let reason: 'schema' | 'provider' = 'provider';
 
   const attempts = env.aiLadder.flatMap((which) =>
-    modelIds(which, stage).map((id) => ({ which, id })),
+    modelIds(which, stage)
+      .slice(0, ATTEMPTS_PER_RUNG)
+      .map((id) => ({ which, id })),
   );
 
-  for (const { which, id } of attempts) {
+  const ladderEndsAt = Date.now() + LADDER_BUDGET_MS;
+
+  for (const [index, { which, id }] of attempts.entries()) {
+    const budget = attemptBudget(which, attempts.slice(index + 1), ladderEndsAt);
+    // Too little time left to be worth starting. A free rung gives up its
+    // turn and the ladder carries on; when nothing is left, `budget` is
+    // negative for every remaining attempt and the loop simply runs out.
+    if (budget < 1_000) continue;
+
     const started = Date.now();
     try {
       const result = await generateObject({
         model: languageModel(which, id),
         schema,
         maxOutputTokens: outputCap(which, stage),
+        abortSignal: AbortSignal.timeout(budget),
         system,
         messages: [{ role: 'user', content }],
         ...(providerTuning(which)
@@ -302,12 +354,19 @@ export async function transcribeAudio(
   // OpenRouter has no audio endpoint, so it simply is not on this ladder.
   const rungs = env.aiLadder.filter((which) => MODELS[which].transcribe);
 
-  for (const which of rungs) {
+  const ladderEndsAt = Date.now() + LADDER_BUDGET_MS;
+
+  for (const [index, which] of rungs.entries()) {
+    const later = rungs.slice(index + 1).map((rest) => ({ which: rest }));
+    const budget = attemptBudget(which, later, ladderEndsAt);
+    if (budget < 1_000) continue;
+
     const started = Date.now();
     try {
       const result = await transcribe({
         model: transcriptionModel(which),
         audio,
+        abortSignal: AbortSignal.timeout(budget),
         ...(options.mediaType ? { mediaType: options.mediaType } : {}),
       });
       const text = result.text.trim();

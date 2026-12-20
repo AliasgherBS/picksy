@@ -428,3 +428,35 @@ spend limit.
 
 Credit where due: the Ruko Zara session had already solved this and sent the
 check over rather than having me rediscover it.
+
+## D37. The ladder runs on a clock
+
+Falling through three providers is only an improvement if it fits in the time
+the platform allows. Every route that reaches a model declares
+`maxDuration = 30`, and before this the ladder had no clock at all: measured,
+a dead OpenRouter rung spent 22 s failing three times before OpenAI was even
+asked, which on a slow day would have been killed by the platform with
+nothing to show.
+
+So each attempt now carries an `AbortSignal.timeout`, and the ladder as a
+whole has 27 s. The per-attempt caps come from measurements rather than
+taste: Gemini gets 16 s because finding the items inside a photograph takes
+8-13 s on the free tier; OpenAI gets 11 s against a measured 2.4-5.6 s; and
+OpenRouter gets 4 s, because it is on the ladder for cost rather than quality
+and a free pool having a bad afternoon should cost seconds, not the request.
+A rung tries at most two model ids for the same reason.
+
+The part worth keeping is the reservation. A free rung may not spend the paid
+rung's share: while OpenAI is still to come, everything before it is cut off
+early enough to leave OpenAI its full turn, because otherwise a sulking free
+pool would starve the one rung that was going to work. An attempt with too
+little time left gives up its turn and the ladder carries on, rather than
+ending the whole thing.
+
+Measured after the change, with the Gemini key deliberately broken: Gemini
+failed in 1.2 s, two OpenRouter models were cut off at 4.0 s each, and OpenAI
+answered — a complete result in 12.9 s, against 22 s of pure failure before.
+
+The nudge came from the Ugaao session, which pooled the three apps' routing
+findings and noted that the OpenRouter rung is there for cost, not quality,
+so it must fail fast.
