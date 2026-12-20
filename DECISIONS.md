@@ -544,17 +544,42 @@ its turn.
 So every model call sets `maxRetries: 0` and the ladder does the retrying,
 across providers rather than against one.
 
-Measured, with the Gemini key deliberately broken and the paid rung off, so
-the run is a pure measurement of how fast the free path gives up:
+Measured twice, because the first attempt was worth nothing.
 
-| | before | after |
+**The probe that measured nothing.** Pointing the ladder at a broken Gemini
+key looks like a failure test and is not one: a bad key returns 400, a 4xx is
+never retried, so the SDK behaves identically either way and the probe cannot
+tell the two settings apart. A measurement that cannot fail is not a
+measurement. The Roast My session fell into the same hole and climbed out of
+it first; this entry exists because they said so.
+
+**The probe that measured something.** A local server answering 503 — a
+retryable failure — asked for one `generateText` call:
+
+| | requests to the provider | time |
 | --- | --- | --- |
-| Gemini fails | 1.1 s | 0.4-1.1 s |
-| each OpenRouter model | 4.0 s (the cap, spent in backoff) | 0.3-1.1 s |
-| whole free path | 19.1 s | 1.2-2.5 s |
+| SDK default | 3 | 6,091 ms |
+| `maxRetries: 0` | 1 | 5 ms |
 
-The free rungs now cost about a second to rule out instead of nineteen, which
-is most of the ladder's budget handed back to the rung that answers.
+**End to end**, same ladder, same caps, the retry setting the only thing
+changed, Gemini broken and the paid rung off:
+
+| | retries on | retries off |
+| --- | --- | --- |
+| Gemini (400, not retryable) | 0.4 s | 0.5 s |
+| each OpenRouter model | 4.0 s — the entire cap, spent in backoff | 0.5-0.6 s |
+| whole free path | 8.4 s | 1.6 s |
+
+Two things that table settles. The saving is entirely OpenRouter's, because
+its failure is the retryable one; Gemini's 400 was never the problem. And a
+rung with retries on does not merely run slow — it burns its whole cap asleep
+and is killed mid-backoff, so it never reaches the provider that would have
+answered. A throttled rung quietly takes the ladder down with it.
+
+An earlier draft of this entry claimed 19.1 s to 1.2-2.5 s. That was wrong:
+the 19.1 s came from the older configuration in D37 — three OpenRouter models
+at a 6 s cap — so it credited the cap retune and the retry change to the same
+decision. Corrected above against a single fixed configuration.
 
 From the One of Us Is AI session, which hit it from the other direction: a
 throttled provider spending its whole slice asleep.
