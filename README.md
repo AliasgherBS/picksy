@@ -195,3 +195,9 @@ Without them the app falls back to an in-memory store, which is fine for
 `npm run dev` and useless in production: pages and route handlers run in
 separate serverless instances, so a session written by one is invisible to
 the other and every share link 404s.
+
+## Demo photographs
+
+The sample session uses photographs from [Unsplash](https://unsplash.com),
+used under the Unsplash licence. Thanks to the photographers; the shop-window
+shot in particular is the whole product in one picture.

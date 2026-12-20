@@ -199,6 +199,14 @@ export function WhatsApp({ size = 24, ...rest }: IconProps) {
 }
 
 /** The Picksy mark: a rounded square with a tap pointer (§8.8). */
+/**
+ * The mark: four things, one picked (DECISIONS.md D48).
+ *
+ * The old mark was a cursor with sparkles, which said "click" and nothing
+ * about this product. This one is the region feature in miniature — a grid
+ * of four with one chosen and ringed — and it still reads at 16px, where a
+ * cursor and a sparkle turn to mush.
+ */
 export function PicksyMark({ size = 24, ...rest }: IconProps) {
   return (
     <svg
@@ -210,17 +218,24 @@ export function PicksyMark({ size = 24, ...rest }: IconProps) {
       focusable="false"
       {...rest}
     >
-      <rect width="32" height="32" rx="8" fill="var(--accent, #C2410C)" />
-      <path
-        d="M12.5 8.5 22 16.2l-4.1.8 2.1 4.6-2.5 1.1-2.1-4.6-3 2.9z"
-        fill="#fff"
+      <rect width="32" height="32" rx="9" fill="var(--paper, #f9f3e8)" />
+      <rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#cfc0ac" />
+      <rect x="17" y="6.5" width="8.5" height="8.5" rx="2.5" fill="#cfc0ac" />
+      <rect x="6.5" y="17" width="8.5" height="8.5" rx="2.5" fill="#cfc0ac" />
+      <rect
+        x="16.25"
+        y="16.25"
+        width="10"
+        height="10"
+        rx="3"
+        fill="var(--accent, #f2613f)"
       />
       <path
-        d="M9.2 7.1 7.8 5.7M7.4 11.3l-1.9.5"
+        d="m18.9 21.3 1.9 1.9 3.4-3.6"
         stroke="#fff"
-        strokeWidth="1.75"
+        strokeWidth="2"
         strokeLinecap="round"
-        opacity="0.8"
+        strokeLinejoin="round"
       />
     </svg>
   );

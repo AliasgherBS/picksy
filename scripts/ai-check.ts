@@ -24,7 +24,7 @@ const KEY_VAR: Record<AiProvider, string> = {
 const only = process.argv[2];
 
 async function askOnce(): Promise<void> {
-  const url = (await ogImageSrc('/demo/option-red.png')) ?? '';
+  const url = (await ogImageSrc('/demo/red-kurti.jpg')) ?? '';
   const started = Date.now();
   const result = await callStage('describe', { url });
   const ms = Date.now() - started;

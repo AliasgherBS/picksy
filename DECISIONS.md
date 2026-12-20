@@ -753,3 +753,91 @@ linted and deployed, and every one of those is a statement about the code's
 shape rather than about whether it runs. Nothing is proven until it has run
 once, and "there is no way to test this" deserves a minute's thought before
 it is believed — here the test took two commands.
+
+## D46. The field goes dark, and the brief that made it timid
+
+PLAN.md §8 asked for "quiet scaffolding": a near-white page, 10px corners,
+a type scale stopping at 32px, "no decorative colour near an image". That
+brief was followed faithfully and the result was a page that apologised for
+itself. Asked to look at it fresh, the owner's verdict was that it "isn't
+wow", and they were right.
+
+The reasoning behind §8 was sound — the photographs are the product — but it
+drew the wrong conclusion. A photograph does not show best on a white sheet;
+it shows best in a dark room with the light on it. So the field is now a deep
+aubergine with a soft warm wash in the top third, the cards stay cream, and
+the photographs sit on the field like prints on a gallery wall. The rule §8
+was protecting is intact: still no gradient over a photo, no decoration
+inside an image.
+
+The rest of the move:
+
+- Four typefaces where there were none: Bricolage Grotesque for display,
+  Inter for body, JetBrains Mono for the small uppercase labels, Noto
+  Nastaliq Urdu properly loaded rather than hoped for from the system. All
+  self-hosted by Next.js at build, so no third-party request at runtime.
+- A hero scale that clamps up to 5rem, against the old ceiling of 2rem.
+- Radius 10px → 20px on cards and 28px on sheets.
+- Two colours where there was one, each carrying a distinct fact: coral is
+  the option *you* picked, gold is the option that is *winning*. The old
+  design used green for both the leading bar and the generic bar, which
+  said nothing.
+
+This is a deliberate departure from a written instruction in PLAN.md, made
+on the owner's explicit say-so, and it is recorded here rather than quietly
+applied.
+
+## D47. Lead with the problem, not the feature list
+
+The first attempt at the new landing page put the two clever features —
+marking regions inside one photo, and voice entry — side by side as the
+hero. The owner's correction was that this advertises the trick and not the
+point.
+
+The point is a real and specific situation: someone far away, often an older
+relative, often between Asia and wherever the family has moved to, sends a
+burst of photographs to a chat and asks which one. The person receiving them
+scrolls, loses track, and answers "the green one" when two of them are green.
+Nothing is counted, nobody else's opinion is gathered, and it only ever works
+one-to-one.
+
+So the page now opens on that, and shows it: a mock group chat full of
+thumbnails and crossed wires on the left, the same moment answered on the
+right — three bars, a clear leader, and three named people with their
+reasons. Only after that come the three things that make it work: one link
+for one person or twenty, tapping the exact item inside a photo, and names
+with reasoning rather than a bare count. Voice and AI fill now sit last,
+labelled as what they are — conveniences, not the pitch.
+
+The feature that was hardest to build is not automatically the feature worth
+leading with.
+
+## D48. A mark that says what the product does
+
+The old logo was a cursor with two sparkles in an orange square. It said
+"click something, with AI", which describes a great many things and this
+product no better than any of them. At 16px the sparkles became noise.
+
+The new mark is four rounded squares in a grid, three of them muted and the
+fourth coral with a tick: four things, one picked. It is the product's whole
+idea at any size, and it survives the favicon.
+
+## D49. Real photographs instead of generated swatches
+
+The demo content was five PNGs of diagonal colour stripes produced by a
+script, standing in for outfits. They made every screenshot look like a
+test fixture, which is what they were.
+
+They are now real photographs from Unsplash, whose licence permits this use
+without payment or attribution (credited in the README regardless):
+
+- `shop-window.jpg` — four mannequins in a shop window, shot through the
+  glass. This one earns its place: it is exactly the photograph someone
+  actually sends, four outfits in one frame, and the demo's four regions are
+  boxed over the four mannequins.
+- `green-jora.jpg`, `red-kurti.jpg`, `blue-sari.jpg`, `yellow-sari.jpg`.
+
+Generating images with Figma AI was offered first and would have matched the
+script more exactly, but it spends the owner's credits and they had not
+answered, so the free route was taken rather than their money. The generator
+script `scripts/make-demo-images.ts` is deleted; it has nothing left to make.
