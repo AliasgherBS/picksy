@@ -1075,3 +1075,34 @@ So the demo and the landing page's region demo are outfits again — four on a
 rack, plus a green jora and a red kurti — and the six use-case tiles remain
 the only place the other scenarios are named. Breadth belongs in the tiles;
 the example should be the case people recognise.
+
+## D60. ffmpeg instead of Remotion, for the clock
+
+The film was specified as Remotion for composition and ffmpeg for the mix.
+Mid-build the owner set a ten-minute deadline, and Remotion wanted its own
+Chrome download, a bundle step and a frame-by-frame render of ~2,900 frames.
+ffmpeg does a push-in and an overlay in seconds, so the whole composition
+moved there.
+
+What that costs: the motion is a `zoompan` push toward each beat's focus
+point rather than real keyframed animation, there are no spotlight rings,
+and the cuts are hard rather than crossfaded. What it keeps: every still is
+a real screenshot of the deployed site, every scene's length is the measured
+length of its own narration clip, and the subtitle band is rendered in
+Chrome with the product's own typefaces rather than ffmpeg's `drawtext`.
+
+Three failures worth recording, all of them the concat demuxer:
+
+- **Relative paths in a concat list resolve against the list file**, not the
+  working directory. The first encode was 0.8 seconds: ffmpeg found only the
+  head of silence.
+- **The demuxer takes its parameters from the first file and silently drops
+  what does not match.** The TTS clips do not all come back byte-identical,
+  and two thirds of the narration vanished without an error — 29.6s of a
+  88s script. Every part is now re-encoded to 48kHz stereo s16 first.
+- **`-shortest` then trimmed the video to the truncated audio**, which is
+  what made the first symptom look like a video problem.
+
+Narration is `gpt-4o-mini-tts`, voice `nova`, with an `instructions` string
+steering a warm, measured product-demo read; one clip per beat, mixed with
+0.45s gaps, a 0.8s head and a 1.4s tail, normalised to -16 LUFS.

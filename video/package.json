@@ -1,0 +1,22 @@
+{
+  "name": "picksy-video",
+  "private": true,
+  "type": "module",
+  "description": "The demo film. Kept out of the app's package.json so Remotion and a headless browser never ship with the product.",
+  "scripts": {
+    "shots": "node --experimental-strip-types src/capture.ts",
+    "voice": "node --experimental-strip-types src/narrate.ts",
+    "render": "remotion render src/index.ts film out/film.mp4 --codec=h264 --log=error",
+    "mux": "node --experimental-strip-types src/mux.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.420",
+    "playwright-core": "1.58.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.420"
+  },
+  "allowScripts": {
+    "esbuild@0.25.0": true
+  }
+}

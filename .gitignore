@@ -45,3 +45,9 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# the demo film pipeline keeps its own deps and large intermediates
+video/node_modules/
+video/out/
+video/shots/
+video/audio/
