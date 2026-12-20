@@ -1,5 +1,5 @@
 /**
- * Parsed, validated environment. The only file in Pixie that reads
+ * Parsed, validated environment. The only file in Picksy that reads
  * `process.env` (§13.4). Server-only.
  *
  * PLAN.md §13.4 has `lib/env.ts` throw on a missing variable. This build runs
@@ -26,7 +26,7 @@ const schema = z.object({
   UPSTASH_REDIS_REST_URL: z.url().optional(),
   UPSTASH_REDIS_REST_TOKEN: optionalText,
   NEXT_PUBLIC_SITE_URL: z.url().optional(),
-  PIXIE_FIXTURES: optionalText,
+  PICKSY_FIXTURES: optionalText,
 });
 
 const parsed = schema.safeParse({
@@ -35,7 +35,7 @@ const parsed = schema.safeParse({
   UPSTASH_REDIS_REST_URL: blank(process.env.UPSTASH_REDIS_REST_URL),
   UPSTASH_REDIS_REST_TOKEN: blank(process.env.UPSTASH_REDIS_REST_TOKEN),
   NEXT_PUBLIC_SITE_URL: blank(process.env.NEXT_PUBLIC_SITE_URL),
-  PIXIE_FIXTURES: blank(process.env.PIXIE_FIXTURES),
+  PICKSY_FIXTURES: blank(process.env.PICKSY_FIXTURES),
 });
 
 if (!parsed.success) {
@@ -43,7 +43,7 @@ if (!parsed.success) {
     .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
     .join('; ');
   throw new Error(
-    `Pixie environment is malformed. ${bad}. ` +
+    `Picksy environment is malformed. ${bad}. ` +
       'Leave a variable unset to use the local fallback; do not set it to a bad value.',
   );
 }
@@ -64,7 +64,7 @@ const storeMode: StoreMode =
 
 const blobMode: BlobMode = raw.BLOB_READ_WRITE_TOKEN ? 'vercel-blob' : 'local';
 
-const fixturesForced = raw.PIXIE_FIXTURES === '1';
+const fixturesForced = raw.PICKSY_FIXTURES === '1';
 const aiMode: AiMode =
   fixturesForced || !raw.OPENAI_API_KEY ? 'fixtures' : 'openai';
 
@@ -92,5 +92,5 @@ export const env = {
 
 /** One line for the server log on boot, naming modes and never a secret. */
 export function describeEnv(): string {
-  return `pixie store=${env.storeMode} blob=${env.blobMode} ai=${env.aiMode}`;
+  return `picksy store=${env.storeMode} blob=${env.blobMode} ai=${env.aiMode}`;
 }

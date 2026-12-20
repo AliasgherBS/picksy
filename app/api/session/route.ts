@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   const session = await createSession(parsed.data);
   // §9.5: session ids and timings only, never content.
-  console.info(`pixie session created ${session.id} options=${session.options.length}`);
+  console.info(`picksy session created ${session.id} options=${session.options.length}`);
 
   return NextResponse.json(
     {

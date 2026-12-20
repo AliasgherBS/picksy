@@ -7,7 +7,7 @@ export function Expired() {
     <main className="wrap stack" style={{ paddingBlock: 'var(--s-8)', maxWidth: 480 }}>
       <h1 style={{ fontSize: 'var(--t-24)' }}>{t('err.expired')}</h1>
       <p className="muted">
-        Pixie keeps a session for 30 days and then deletes it, photographs and
+        Picksy keeps a session for 30 days and then deletes it, photographs and
         all. Whoever shared this will need to ask again.
       </p>
       <p>

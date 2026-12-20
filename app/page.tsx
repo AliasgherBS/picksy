@@ -7,7 +7,7 @@
  * here. Everything else goes below the fold.
  */
 import Link from 'next/link';
-import { Camera, Mic, Share, PixieMark } from '@/components/icons';
+import { Camera, Mic, Share, PicksyMark } from '@/components/icons';
 import { Sample } from '@/components/sample';
 import { DEMO_ID, ensureDemo } from '@/lib/demo.ts';
 import { publicSession, readSession } from '@/lib/session.ts';
@@ -32,7 +32,7 @@ export default async function Home() {
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <span className="mark">
-            <PixieMark size={20} /> pixie
+            <PicksyMark size={20} /> picksy
           </span>
           <Link className="btn btn-quiet" href="/privacy">
             Privacy
@@ -79,7 +79,7 @@ export default async function Home() {
         <section className="below">
           <h2>What is new here</h2>
           <p>
-            Two things. One photograph often holds four suits, and Pixie lets a
+            Two things. One photograph often holds four suits, and Picksy lets a
             chooser tap the exact one inside it rather than describing it in
             words. And an option does not have to be typed: hold the microphone,
             say &ldquo;first one green eighteen thousand, second grey

@@ -1,5 +1,5 @@
 /**
- * Every icon Pixie uses (§8.7). Inline SVG only: no icon package, no network
+ * Every icon Picksy uses (§8.7). Inline SVG only: no icon package, no network
  * request. 24×24 viewBox, 1.75 stroke, round caps and joins, `currentColor`.
  */
 import type { SVGProps } from 'react';
@@ -171,12 +171,12 @@ export function Spinner({ size = 24, ...rest }: IconProps) {
       strokeLinecap="round"
       aria-hidden="true"
       focusable="false"
-      style={{ animation: 'pixie-spin 900ms linear infinite' }}
+      style={{ animation: 'picksy-spin 900ms linear infinite' }}
       {...rest}
     >
       <circle cx="12" cy="12" r="8.5" opacity={0.25} />
       <path d="M20.5 12A8.5 8.5 0 0 0 12 3.5" />
-      <style>{'@keyframes pixie-spin{to{transform:rotate(360deg)}}'}</style>
+      <style>{'@keyframes picksy-spin{to{transform:rotate(360deg)}}'}</style>
     </svg>
   );
 }
@@ -198,8 +198,8 @@ export function WhatsApp({ size = 24, ...rest }: IconProps) {
   );
 }
 
-/** The Pixie mark: a rounded square with a tap pointer (§8.8). */
-export function PixieMark({ size = 24, ...rest }: IconProps) {
+/** The Picksy mark: a rounded square with a tap pointer (§8.8). */
+export function PicksyMark({ size = 24, ...rest }: IconProps) {
   return (
     <svg
       width={size}
@@ -243,5 +243,5 @@ export const ICONS = {
   ChevronLeft,
   Spinner,
   WhatsApp,
-  PixieMark,
+  PicksyMark,
 } as const;

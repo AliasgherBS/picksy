@@ -1,4 +1,4 @@
-# Pixie — notes for agents
+# Picksy — notes for agents
 
 Read `PLAN.md` first. It is the specification and it is the authority.
 Record every judgement call in `DECISIONS.md`.

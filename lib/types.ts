@@ -61,5 +61,5 @@ export type Tally = {
   closed: boolean;
 };
 
-/** Every API error in Pixie has this shape (§11.2). */
+/** Every API error in Picksy has this shape (§11.2). */
 export type ApiError = { error: { code: string; message: string } };

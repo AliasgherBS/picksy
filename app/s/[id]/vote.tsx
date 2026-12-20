@@ -135,7 +135,7 @@ export function VoteIsland({
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <Link className="mark" href="/">
-            pixie
+            picksy
           </Link>
           <div className="row">
             {closed ? (

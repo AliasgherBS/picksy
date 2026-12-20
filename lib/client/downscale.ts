@@ -21,7 +21,7 @@ export class ImageDecodeError extends Error {
 }
 
 /**
- * Decode a file to a bitmap. `createImageBitmap` is what gives Pixie HEIC
+ * Decode a file to a bitmap. `createImageBitmap` is what gives Picksy HEIC
  * support for free on the browsers that can decode it; where it cannot, this
  * throws and the caller asks for a different photo rather than failing late.
  */

@@ -39,7 +39,7 @@ export function rejectReason(file: File): string | null {
   if (file.size > MAX_IMAGE_BYTES) return 'That photo is too large. Try another.';
   // Some Android pickers hand over an empty type for HEIC; trust the name then.
   const type = file.type || (/\.(heic|heif)$/i.test(file.name) ? 'image/heic' : '');
-  if (!readableType(type)) return 'That is not a photo Pixie can read.';
+  if (!readableType(type)) return 'That is not a photo Picksy can read.';
   return null;
 }
 

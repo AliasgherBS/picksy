@@ -2,7 +2,7 @@
 
 /**
  * Label + control + hint + error (§12). The one place that decides how a
- * labelled control is wired, so every form in Pixie is accessible by default.
+ * labelled control is wired, so every form in Picksy is accessible by default.
  */
 import { useId } from 'react';
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';

@@ -1,5 +1,5 @@
 /**
- * The preview for the landing page (§11.4). Static: it says what Pixie is
+ * The preview for the landing page (§11.4). Static: it says what Picksy is
  * to someone who has never seen it, in the two lines §16.2 gives us.
  */
 /* Satori draws plain <img>; next/image has no meaning inside an OG image. */
@@ -7,7 +7,7 @@
 import { ImageResponse } from 'next/og';
 import { ogImageSrc } from '@/lib/og.ts';
 
-export const alt = 'Pixie — one link, everyone picks';
+export const alt = 'Picksy — one link, everyone picks';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -42,7 +42,7 @@ export default async function Image() {
           }}
         >
           <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, color: '#c2410c' }}>
-            pixie
+            picksy
           </div>
           <div
             style={{

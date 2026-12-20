@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     return fail(413, 'too_big', 'That photo is too large. Try another.');
   }
   if (!isAllowedImageType(file.type)) {
-    return fail(415, 'bad_type', 'That is not a photo Pixie can read.');
+    return fail(415, 'bad_type', 'That is not a photo Picksy can read.');
   }
 
   const stamped = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${file.name}`;

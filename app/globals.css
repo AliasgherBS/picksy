@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pixie design tokens and primitives (§8.4–8.6 of PLAN.md).
+   Picksy design tokens and primitives (§8.4–8.6 of PLAN.md).
 
    The photographs are the product. Everything here is quiet scaffolding:
    no decorative colour near an image, no gradient over a photo, no shadow
@@ -336,10 +336,10 @@ ul {
   height: 8px;
   border-radius: var(--r-pill);
   background: var(--accent);
-  animation: pixie-pulse 1.8s ease-in-out infinite;
+  animation: picksy-pulse 1.8s ease-in-out infinite;
 }
 
-@keyframes pixie-pulse {
+@keyframes picksy-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }

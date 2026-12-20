@@ -2,7 +2,7 @@
  * The `voterId` cookie (§9.6): first-party, HttpOnly, site-scoped, 30 days.
  * Server-only.
  *
- * Pixie mints it on the first *vote*, not on the first visit, so someone who
+ * Picksy mints it on the first *vote*, not on the first visit, so someone who
  * only looks at a link is never given an identifier. See DECISIONS.md D9.
  */
 import { cookies } from 'next/headers';
@@ -10,7 +10,7 @@ import type { NextResponse } from 'next/server';
 import { env } from './env.ts';
 import { isId, newVoterId } from './ids.ts';
 
-export const VOTER_COOKIE = 'pixie_voter';
+export const VOTER_COOKIE = 'picksy_voter';
 const MAX_AGE = 30 * 24 * 60 * 60;
 
 /** The caller's existing voter id, or null. Safe in a server component. */

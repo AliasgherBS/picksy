@@ -19,7 +19,7 @@ export { MAX_OPTIONS, MIN_OPTIONS } from './limits.ts';
 export const RETENTION_MS = SESSION_TTL_SECONDS * 1000;
 
 /**
- * A URL Pixie is willing to render an option from: a stored Blob object, a
+ * A URL Picksy is willing to render an option from: a stored Blob object, a
  * path under this deployment's own local upload folder, or one of the
  * committed demo photographs. Nothing else — an option URL ends up in an
  * `<img>` on a page other people open.

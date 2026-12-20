@@ -1,10 +1,10 @@
 /**
- * `callStage()` — the only path in Pixie to an AI provider (§10.1, §12.1).
+ * `callStage()` — the only path in Picksy to an AI provider (§10.1, §12.1).
  * Server-only. No route calls a provider directly.
  *
  * Everything the plan asks of this file is here in one place: a zod schema per
  * stage, the `MAX_OUT` caps, the per-IP daily quota, the `detail: 'low'`
- * image rule, and the `PIXIE_FIXTURES=1` short circuit. One consequence
+ * image rule, and the `PICKSY_FIXTURES=1` short circuit. One consequence
  * matters more than the rest: **this function never throws and never returns
  * half an answer.** Every caller gets either schema-valid data or a reason to
  * fall back to the manual path (§10.3).
@@ -179,10 +179,10 @@ export async function callStage<S extends Stage>(
     }
 
     // §9.5: stage and timing only. Never the transcript, never a URL.
-    console.info(`pixie stage=${stage} ms=${Date.now() - started}`);
+    console.info(`picksy stage=${stage} ms=${Date.now() - started}`);
     return { ok: true, data, source: 'model' };
   } catch {
-    console.info(`pixie stage=${stage} failed ms=${Date.now() - started}`);
+    console.info(`picksy stage=${stage} failed ms=${Date.now() - started}`);
     return { ok: false, reason: 'provider' };
   }
 }
@@ -210,10 +210,10 @@ export async function transcribeAudio(
       audio,
       ...(options.mediaType ? { mediaType: options.mediaType } : {}),
     });
-    console.info(`pixie stage=transcribe ms=${Date.now() - started}`);
+    console.info(`picksy stage=transcribe ms=${Date.now() - started}`);
     return { ok: true, text: result.text.trim(), source: 'model' };
   } catch {
-    console.info(`pixie stage=transcribe failed ms=${Date.now() - started}`);
+    console.info(`picksy stage=transcribe failed ms=${Date.now() - started}`);
     return { ok: false, reason: 'provider' };
   }
 }

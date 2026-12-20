@@ -460,7 +460,7 @@ export function Compose({ uploadMode }: Props) {
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <Link className="mark" href="/">
-            pixie
+            picksy
           </Link>
           <LocaleToggle
             locale={draft.locale}

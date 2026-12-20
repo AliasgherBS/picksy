@@ -11,7 +11,7 @@ import { keys, store, SESSION_TTL_SECONDS } from './redis.ts';
 import { putSession, readSession } from './session.ts';
 import type { Session, Vote } from './types.ts';
 
-export const DEMO_ID = 'pixiedemo1';
+export const DEMO_ID = 'picksydemo';
 
 const DAY = 24 * 60 * 60 * 1000;
 

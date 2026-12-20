@@ -6,8 +6,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Pixie',
-    short_name: 'Pixie',
+    name: 'Picksy',
+    short_name: 'Picksy',
     description: 'One link. Everyone picks.',
     start_url: '/',
     display: 'standalone',

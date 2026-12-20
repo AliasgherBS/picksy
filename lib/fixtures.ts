@@ -1,5 +1,5 @@
 /**
- * Canned AI responses for `PIXIE_FIXTURES=1` (§10.3). Server-only.
+ * Canned AI responses for `PICKSY_FIXTURES=1` (§10.3). Server-only.
  *
  * Two jobs. One: UI work and the recorded demo cost nothing. Two: with no
  * `OPENAI_API_KEY` at all, this is what the app runs on, so every AI path

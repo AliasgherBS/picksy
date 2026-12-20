@@ -57,7 +57,7 @@ export function ShareSheet({
 
   const native = useCallback(async () => {
     try {
-      await navigator.share({ title: 'Pixie', text: question, url });
+      await navigator.share({ title: 'Picksy', text: question, url });
     } catch {
       /* dismissed */
     }

@@ -27,7 +27,7 @@ const SPACE = ['1', '2', '3', '4', '5', '6', '7', '8'];
 export default function Tokens() {
   return (
     <main className="wrap stack" style={{ paddingBlock: 'var(--s-6)' }}>
-      <h1>Pixie tokens</h1>
+      <h1>Picksy tokens</h1>
 
       <section className="stack">
         <h2>Colour</h2>

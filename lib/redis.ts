@@ -1,5 +1,5 @@
 /**
- * The only file in Pixie that constructs a Redis client (§12.1).
+ * The only file in Picksy that constructs a Redis client (§12.1).
  *
  * Exposes a small JSON-shaped command surface rather than raw Redis, so the
  * Upstash adapter and the in-memory fallback cannot drift apart. The fallback
@@ -131,10 +131,10 @@ type Entry = { value: string | Map<string, string>; expiresAt: number | null };
  */
 function memoryBacking(): Map<string, Entry> {
   const g = globalThis as typeof globalThis & {
-    __pixieMemoryStore?: Map<string, Entry>;
+    __picksyMemoryStore?: Map<string, Entry>;
   };
-  g.__pixieMemoryStore ??= new Map<string, Entry>();
-  return g.__pixieMemoryStore;
+  g.__picksyMemoryStore ??= new Map<string, Entry>();
+  return g.__picksyMemoryStore;
 }
 
 function memoryStore(backing: Map<string, Entry>): Store {
@@ -153,7 +153,7 @@ function memoryStore(backing: Map<string, Entry>): Store {
     const entry = live(key);
     if (entry) {
       if (!(entry.value instanceof Map)) {
-        throw new Error(`pixie memory store: ${key} is not a hash`);
+        throw new Error(`picksy memory store: ${key} is not a hash`);
       }
       return entry.value;
     }

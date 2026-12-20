@@ -1,6 +1,6 @@
 # DECISIONS
 
-Every judgement call made while building Pixie that `PLAN.md` did not already
+Every judgement call made while building Picksy that `PLAN.md` did not already
 settle, plus the deviations this build run was forced into. Section references
 are to `PLAN.md`. Newest at the bottom.
 
@@ -22,7 +22,7 @@ engages automatically when its environment variables are absent:
 | --- | --- | --- |
 | Upstash Redis | `lib/redis.ts` | In-process `Map` store with the same command surface and real TTL semantics |
 | Vercel Blob | `lib/blob.ts` | Multipart upload to `/api/upload/local`, written to `public/uploads` |
-| OpenAI via AI SDK | `lib/model.ts` | `PIXIE_FIXTURES` mode, canned responses from `lib/fixtures.ts` |
+| OpenAI via AI SDK | `lib/model.ts` | `PICKSY_FIXTURES` mode, canned responses from `lib/fixtures.ts` |
 
 `lib/env.ts` therefore treats every service variable as optional and exposes a
 `mode` per service rather than throwing. It still throws on a variable that is
@@ -65,7 +65,7 @@ cheapest way for anyone touching the CSS later to see what they have broken.
 
 §16.2 gives an Urdu string for every piece of chooser-facing copy and §8.5 says
 Urdu renders in `--font-ur` with `line-height: 2` and `dir="rtl"` **on the
-Urdu block only**. Pixie implements that as a `.ur` class plus a language
+Urdu block only**. Picksy implements that as a `.ur` class plus a language
 toggle in the sticky bar on chooser-facing pages, not as a routed locale: there
 is no `/ur` route, no middleware, no `lang` segment. The toggle is client state
 held in `localStorage`. A routed locale would double every page for copy that
@@ -109,7 +109,7 @@ routes fall back to the stored image URL, which they already accept.
 "set the cookie on first visit". Setting a cookie during a server render is not
 available in Next 16 outside route handlers and server actions, and the
 alternatives — proxy middleware, or a round trip from the client purely to be
-issued an identifier — both cost more than they are worth. Pixie instead mints
+issued an identifier — both cost more than they are worth. Picksy instead mints
 the id inside `POST /api/session/[id]/vote` and attaches it to that response.
 Someone who only opens a link and looks is never given an identifier, which is
 also the better answer for §9.5.
@@ -165,7 +165,7 @@ makes a region mean the same thing on a 360 px phone and a 1440 px laptop.
 ## D16. "Mark them" is offered on every photo
 
 §7.1 P6 shows the prompt when a photo "appears to contain several items",
-which is a vision call. Pixie shows the prompt on every uploaded option
+which is a vision call. Picksy shows the prompt on every uploaded option
 instead: it is one quiet pill, it costs nothing, and it works with the
 assistant switched off, which §10.3 requires of every path. The model's
 contribution (W17) is the *suggested boxes* inside the editor, on demand.
@@ -181,7 +181,7 @@ fallback because nothing had to be. Whoever first runs this with a key should
 watch the first call; `callStage` already returns `reason: 'provider'` rather
 than throwing if an id has since gone.
 
-Transcription has no name in the plan ("OpenAI transcription model"), so Pixie
+Transcription has no name in the plan ("OpenAI transcription model"), so Picksy
 uses `gpt-4o-mini-transcribe`, the cheapest listed transcription model, which
 is what the $4 budget in §10.3 calls for.
 
@@ -297,3 +297,29 @@ leading. Option titles and prices are typed by the picker and are often
 English or digits, so they are excepted back to the Latin face inside an
 Urdu page. This is the §16.2 string table rendered properly rather than a
 routed locale (DECISIONS D4).
+
+## D31. The product is Picksy; the folder is still `pixie`
+
+The user renamed the product from Pixie to Picksy after the build was
+complete. The rename is carried through everywhere it is a name: this file,
+`PLAN.md`, `README.md`, `AGENTS.md`, every string in the §16.2 table, the
+wordmark, the Open Graph cards, the manifest, the verdict card, the privacy
+note, the package name, and the identifiers that spell it out — `PixieMark`
+became `PicksyMark`, `PIXIE_FIXTURES` became `PICKSY_FIXTURES`, the voter
+cookie is `picksy_voter`, the draft keys are `picksy.draft.v1` and
+`picksy.owned.v1`, and the demo session is `picksydemo` (ten characters,
+which is what `isId('session', …)` requires — `picksydemo1` would be
+eleven and would fail the shape guard).
+
+Earlier entries in this file were rewritten to say Picksy as well. They
+record decisions about a product, not about a word, and leaving half the
+document under the old name would cost a reader more than it tells them.
+
+Two things were deliberately not renamed. The working folder stays `pixie`,
+because it is this session's working directory; it is being renamed to
+`picksy` straight afterwards, and `PLAN.md` carries a note saying so. And
+nothing was renamed in `node_modules` or the Next.js build output, which are
+regenerated.
+
+Nothing deployed exists, so changing the cookie name and the storage keys
+costs nobody a vote or a draft.

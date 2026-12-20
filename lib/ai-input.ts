@@ -5,7 +5,7 @@
  * Two forms are allowed and no others: a `data:image/*` URL carrying the
  * 768 px copy the browser made, or a stored object this deployment put
  * somewhere. Anything else is a request to make the server fetch a URL of
- * somebody else's choosing, which is not a thing Pixie does.
+ * somebody else's choosing, which is not a thing Picksy does.
  */
 import { env } from './env.ts';
 

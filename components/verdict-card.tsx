@@ -3,7 +3,7 @@
 /**
  * The verdict card (§5.3, §7.1 P11, §W18).
  *
- * A poll ends in a bar chart. Pixie ends in one card a person can screenshot
+ * A poll ends in a bar chart. Picksy ends in one card a person can screenshot
  * straight back into the group chat: who won, by how much, and the two or
  * three things people said. It is drawn twice — once as DOM for the page and
  * once onto a canvas for the download — because a canvas is the only way to
@@ -11,7 +11,7 @@
  */
 import { useRef, useState } from 'react';
 import NextImage from 'next/image';
-import { Check, Download, PixieMark, Share } from './icons';
+import { Check, Download, PicksyMark, Share } from './icons';
 import { isRtl, t } from '@/lib/language.ts';
 import type { PublicSession, Region, Tally } from '@/lib/types.ts';
 
@@ -195,7 +195,7 @@ export function VerdictCard({
     // Wordmark
     ctx.fillStyle = ACCENT;
     ctx.font = `700 34px ${FONT}`;
-    ctx.fillText('pixie', pad, y);
+    ctx.fillText('picksy', pad, y);
     y += 56;
 
     // The question
@@ -287,7 +287,7 @@ export function VerdictCard({
     ctx.fillStyle = INK_SOFT;
     ctx.font = `500 30px ${FONT}`;
     ctx.fillText(
-      session.mode === 'shop' ? 'Order confirmed with Pixie' : 'Asked and answered with Pixie',
+      session.mode === 'shop' ? 'Order confirmed with Picksy' : 'Asked and answered with Picksy',
       pad,
       CARD_H - 62,
     );
@@ -313,7 +313,7 @@ export function VerdictCard({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `pixie-${session.id}.png`;
+      link.download = `picksy-${session.id}.png`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
@@ -342,7 +342,7 @@ export function VerdictCard({
     <main className="wrap verdict-page">
       <article className="verdict" lang={locale} dir={isRtl(locale) ? 'rtl' : 'ltr'}>
         <header className="verdict-head">
-          <PixieMark size={26} />
+          <PicksyMark size={26} />
           <p className="small muted">{session.question}</p>
         </header>
 

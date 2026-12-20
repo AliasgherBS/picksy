@@ -6,16 +6,16 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   title: {
-    default: 'Pixie — one link, everyone picks',
-    template: '%s — Pixie',
+    default: 'Picksy — one link, everyone picks',
+    template: '%s — Picksy',
   },
   description:
     'Photograph the options, say what they are, and send one link. Everyone taps the one they like and you watch the answer arrive.',
-  applicationName: 'Pixie',
+  applicationName: 'Picksy',
   openGraph: {
     type: 'website',
-    siteName: 'Pixie',
-    title: 'Pixie — one link, everyone picks',
+    siteName: 'Picksy',
+    title: 'Picksy — one link, everyone picks',
     description: 'Send the options. Get the answer.',
   },
   twitter: { card: 'summary_large_image' },

@@ -125,11 +125,11 @@ export function MicButton({
   if (supported === false) {
     return (
       <div className="mic-fallback stack">
-        <label className="field-label" htmlFor="pixie-spoken">
+        <label className="field-label" htmlFor="picksy-spoken">
           <MicOff size={16} /> {t('compose.mic.idle', locale)}
         </label>
         <textarea
-          id="pixie-spoken"
+          id="picksy-spoken"
           className="textarea"
           placeholder={t('compose.mic.fallback', locale)}
           value={typed}

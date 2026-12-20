@@ -35,7 +35,7 @@ export type Draft = {
   savedAt: number;
 };
 
-const KEY = 'pixie.draft.v1';
+const KEY = 'picksy.draft.v1';
 /** A draft older than this is stale enough to be noise. */
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -89,7 +89,7 @@ export function clearDraft(): void {
 
 export type OwnedSession = { id: string; ownerKey: string; question: string; at: number };
 
-const OWNED = 'pixie.owned.v1';
+const OWNED = 'picksy.owned.v1';
 
 export function rememberOwned(entry: OwnedSession): void {
   try {

@@ -1,10 +1,19 @@
-# Pixie — end-to-end build plan
+# Picksy — end-to-end build plan
 
 > **One link. Everyone picks.**
-> Pixie turns "which one should I get?" from a mess of WhatsApp photos into a single shareable link with a live answer.
+> Picksy turns "which one should I get?" from a mess of WhatsApp photos into a single shareable link with a live answer.
 
 Version 1.0 · Written 20 December 2026 · Owner: Ali Asghar (team Aalo'es)
 Status: **approved for build. No further sign-off required.**
+
+**Naming note, decided and not open:** the product is called **Picksy**. It was
+called Pixie while this document was first written, and the rename is carried
+through everywhere — this plan, the code, the copy, the environment variables.
+The local folder is still `pixie` as this is written; it is being renamed to
+`picksy` straight after the build session finishes. The GitHub repository and
+the Vercel project are both `picksy`, and the Blob store is `picksy-images`. A
+folder name differing from a repository name is normal and causes no problem,
+so if the folder rename has not happened yet, leave it alone and carry on.
 
 ---
 
@@ -24,15 +33,15 @@ If `gh` or `vercel` is not authenticated, stop and say so plainly — do not att
 
 ## 1. The product in one paragraph
 
-A person is standing in front of several options — three shalwar kameez on a shop counter, four sofas in a showroom, two phone cases, five cake designs — and the people whose opinion they want are not there. Today they fire off a burst of photos on WhatsApp and get back "2nd one" when there are two different second ones, or "the blue" when three things are blue. Pixie replaces that: photograph the options, say out loud what they cost and what you think, and Pixie builds a clean picking page behind a single link. Send the link. Everyone taps. The picker watches the answer arrive live.
+A person is standing in front of several options — three shalwar kameez on a shop counter, four sofas in a showroom, two phone cases, five cake designs — and the people whose opinion they want are not there. Today they fire off a burst of photos on WhatsApp and get back "2nd one" when there are two different second ones, or "the blue" when three things are blue. Picksy replaces that: photograph the options, say out loud what they cost and what you think, and Picksy builds a clean picking page behind a single link. Send the link. Everyone taps. The picker watches the answer arrive live.
 
 ## 2. Why this and not something else
 
-**It is a link between two people.** A browser cannot reach a phone's files or run in the background, but it is excellent at being the thing two people share. Pixie's entire product *is* the link, so the browser is not a compromise — it is the correct medium. No install, no sign-up, no app store.
+**It is a link between two people.** A browser cannot reach a phone's files or run in the background, but it is excellent at being the thing two people share. Picksy's entire product *is* the link, so the browser is not a compromise — it is the correct medium. No install, no sign-up, no app store.
 
-**The hard part is already identified and nobody has built it.** When one photo contains four suits laid flat on a counter, "which one" is unanswerable by a normal poll. Pixie lets a voter tap a region *inside* a single photo. That is the defensible piece.
+**The hard part is already identified and nobody has built it.** When one photo contains four suits laid flat on a counter, "which one" is unanswerable by a normal poll. Picksy lets a voter tap a region *inside* a single photo. That is the defensible piece.
 
-**The payer is not the person with the pain.** The mother and daughter will never pay. The boutique that photographs stock all day and sends it to customers one by one *will*, because Pixie closes the sale faster and leaves a record of what the customer actually chose. The consumer side is free and is the marketing; the shop side is the business.
+**The payer is not the person with the pain.** The mother and daughter will never pay. The boutique that photographs stock all day and sends it to customers one by one *will*, because Picksy closes the sale faster and leaves a record of what the customer actually chose. The consumer side is free and is the marketing; the shop side is the business.
 
 ## 3. Audience
 
@@ -50,7 +59,7 @@ Wedding shopping (jora, jewellery, venue halls, cake designs, invitation printin
 
 ### 3.3 Explicit non-audience for v1
 
-Businesses needing inventory, payments or delivery. Pixie records a choice; it is not a storefront and takes no money.
+Businesses needing inventory, payments or delivery. Picksy records a choice; it is not a storefront and takes no money.
 
 ## 4. The thirty-second loop
 
@@ -160,7 +169,7 @@ Identical flow. The difference is the result readout: when a session is marked a
 
 ### 8.1 Design principle
 
-The photographs are the product. Everything else is quiet scaffolding. No decorative colour near an image, no gradient over a photo, no shadow that competes with the subject. Pixie's personality lives in the type, the motion and the copy — never in chrome around the pictures.
+The photographs are the product. Everything else is quiet scaffolding. No decorative colour near an image, no gradient over a photo, no shadow that competes with the subject. Picksy's personality lives in the type, the motion and the copy — never in chrome around the pictures.
 
 ### 8.2 Layout decision: cards, in a responsive grid
 
@@ -184,7 +193,7 @@ Image aspect ratio is **4:5** throughout, with `object-fit: cover` and `object-p
 **Phone, chooser view (375 px):**
 ```
 +-----------------------------+
-|  pixie            [ur|en]   |  48px bar, sticky
+|  picksy            [ur|en]   |  48px bar, sticky
 +-----------------------------+
 |                             |
 |  Which jora for the         |  question, 24px, 2 lines max
@@ -227,7 +236,7 @@ Image aspect ratio is **4:5** throughout, with `object-fit: cover` and `object-p
 **Laptop, picker view (1280 px):**
 ```
 +-------------------------------------------------------------+
-|  pixie                                  [Close voting] [...] |
+|  picksy                                  [Close voting] [...] |
 +-------------------------------------------------------------+
 |                                                             |
 |   Which jora for the mehndi?                   LIVE  o 4    |
@@ -303,7 +312,7 @@ A single mark: a rounded square in `--accent` with a white cursor-tap glyph — 
 - `app/icon.svg` — the master, 32×32 viewBox.
 - `app/apple-icon.png` — 180×180, generated from the SVG by `scripts/make-icons.ts`, committed.
 - `app/opengraph-image.tsx` — dynamic, see §11.4.
-- `app/manifest.ts` — name "Pixie", short_name "Pixie", theme_color `#C2410C`, background_color `#FBF8F3`, display `standalone`.
+- `app/manifest.ts` — name "Picksy", short_name "Picksy", theme_color `#C2410C`, background_color `#FBF8F3`, display `standalone`.
 
 Next.js 16 picks `app/icon.svg` and `app/apple-icon.png` up by file convention. Do not hand-write `<link rel="icon">`.
 
@@ -469,7 +478,7 @@ The OpenAI project runs on a **$4/month** budget shared with Ruko Zara. Therefor
 - `max_output_tokens`: Structure 400, Describe 120, Regions 300. Put these in one `MAX_OUT` constant object, as Ruko Zara does.
 - Per-IP cap: **20 AI calls per day** (`aiq:{ip}:{day}`). Over the cap, compose silently degrades to manual entry with a friendly line, not an error.
 - Every AI feature is an **enhancement over a working manual path**. If the model is slow, over budget or down, the product still works end to end by typing. Build the manual path first, in work-item order.
-- Fixture mode: `PIXIE_FIXTURES=1` returns canned AI responses from `lib/fixtures.ts`, so UI work and the recorded demo cost nothing.
+- Fixture mode: `PICKSY_FIXTURES=1` returns canned AI responses from `lib/fixtures.ts`, so UI work and the recorded demo cost nothing.
 
 ### 10.4 Prompt safety
 
@@ -531,12 +540,12 @@ All under `/api`. All return JSON. All errors use the shape `{ error: { code, me
 
 ### 11.4 Open Graph
 
-`app/s/[id]/opengraph-image.tsx`, using Next's `ImageResponse`, at 1200×630. It renders a grid of the option images — 2×2, 1×2 or 1×3 depending on count — with the question overlaid on a bottom scrim, plus the Pixie mark. This is the single highest-leverage surface in the product: it is what people see in WhatsApp before deciding whether to tap. Never ship a generic card. Set `revalidate = 300` so it stays correct if the picker edits before sharing.
+`app/s/[id]/opengraph-image.tsx`, using Next's `ImageResponse`, at 1200×630. It renders a grid of the option images — 2×2, 1×2 or 1×3 depending on count — with the question overlaid on a bottom scrim, plus the Picksy mark. This is the single highest-leverage surface in the product: it is what people see in WhatsApp before deciding whether to tap. Never ship a generic card. Set `revalidate = 300` so it stays correct if the picker edits before sharing.
 
 ## 12. Codebase structure
 
 ```
-pixie/
+picksy/
 ├── app/
 │   ├── layout.tsx                     Root layout, fonts, metadata defaults
 │   ├── globals.css                    Tokens, reset, primitives
@@ -584,7 +593,7 @@ pixie/
 │   ├── model.ts                       callStage(): the ONLY path to a provider
 │   ├── prompts.ts                     All prompt text, one export per stage
 │   ├── schemas.ts                     zod schemas for every AI output
-│   ├── fixtures.ts                    Canned AI responses for PIXIE_FIXTURES=1
+│   ├── fixtures.ts                    Canned AI responses for PICKSY_FIXTURES=1
 │   ├── redis.ts                       Upstash client, key builders
 │   ├── session.ts                     Create, read, close, delete, expiry
 │   ├── vote.ts                        Cast, tally, ETag computation
@@ -643,7 +652,7 @@ npm i -g vercel; vercel login
 ### 13.2 Repository creation (the build session runs these)
 
 ```powershell
-cd D:\WORK\BanaoHackathon\pixie
+cd D:\WORK\BanaoHackathon\picksy
 ```
 
 ```powershell
@@ -651,11 +660,11 @@ npx create-next-app@latest . --typescript --app --no-src-dir --no-tailwind --esl
 ```
 
 ```powershell
-git init; git add -A; git commit -m "Scaffold Pixie"
+git init; git add -A; git commit -m "Scaffold Picksy"
 ```
 
 ```powershell
-gh repo create pixie --private --source=. --remote=origin --push
+gh repo create picksy --private --source=. --remote=origin --push
 ```
 
 The owner comes from `gh api user --jq .login` — do not hardcode a username.
@@ -663,7 +672,7 @@ The owner comes from `gh api user --jq .login` — do not hardcode a username.
 ### 13.3 Vercel project and storage
 
 ```powershell
-vercel link --yes --project pixie
+vercel link --yes --project picksy
 ```
 
 ```powershell
@@ -671,7 +680,7 @@ vercel integration add upstash
 ```
 
 ```powershell
-vercel blob store add pixie-images
+vercel blob store add picksy-images
 ```
 
 ```powershell
@@ -687,7 +696,7 @@ vercel env pull .env.local
 | `UPSTASH_REDIS_REST_URL` | Created by the Upstash integration | `lib/redis.ts` |
 | `UPSTASH_REDIS_REST_TOKEN` | Same | `lib/redis.ts` |
 | `NEXT_PUBLIC_SITE_URL` | Set manually to the production URL | OG images, share links |
-| `PIXIE_FIXTURES` | Local only, `1` to enable | `lib/model.ts` |
+| `PICKSY_FIXTURES` | Local only, `1` to enable | `lib/model.ts` |
 
 `lib/env.ts` validates all of these at module load with zod and throws a readable error naming the missing variable. Never read `process.env` anywhere else.
 
@@ -774,7 +783,7 @@ An option with regions opens full-bleed on tap; hotspots are tappable with a 44 
 
 **W14. Model plumbing**
 Files: `lib/model.ts`, `lib/prompts.ts`, `lib/schemas.ts`, `lib/fixtures.ts`.
-One `callStage()` with a zod schema per stage, `MAX_OUT` caps, the daily IP quota, and `PIXIE_FIXTURES=1` short-circuit. Probe both model names per §10.2 before wiring.
+One `callStage()` with a zod schema per stage, `MAX_OUT` caps, the daily IP quota, and `PICKSY_FIXTURES=1` short-circuit. Probe both model names per §10.2 before wiring.
 *Done when:* every stage returns schema-valid data in fixture mode with no network call.
 
 **W15. Voice capture and transcription**
@@ -796,7 +805,7 @@ Suggested boxes render dashed; tapping one confirms it into a solid region. On-d
 
 **W18. Verdict card**
 Files: `components/verdict-card.tsx`, `app/s/[id]/result/page.tsx`.
-Winner, margin, vote count, up to three reasons, Pixie mark. Export as PNG client-side. Shop mode renders it as an order line.
+Winner, margin, vote count, up to three reasons, Picksy mark. Export as PNG client-side. Shop mode renders it as an order line.
 *Done when:* the exported image is legible at WhatsApp's compression and contains no `ownerKey`.
 
 **W19. Open Graph images**
@@ -924,7 +933,7 @@ Must state, without hedging: no account is needed; photos are stored at an ungue
 
 **Category:** group decisions for shopping.
 **One line:** "One link. Everyone picks."
-**Longer line:** "Pixie turns a burst of WhatsApp photos into one link where everyone taps the option they like — including the exact item inside a photo that has four of them."
+**Longer line:** "Picksy turns a burst of WhatsApp photos into one link where everyone taps the option they like — including the exact item inside a photo that has four of them."
 
 ### 17.2 For judges opening a cold link
 
@@ -941,12 +950,12 @@ Judges will not be pitched live; they will open the URL. The landing page must t
 | --- | --- | --- |
 | 0–4 s | A phone in a fabric shop, four suits on a counter | "Which one should I get?" |
 | 4–9 s | A WhatsApp thread, eight photos, replies "2nd one", "the blue one" | "This never works." |
-| 9–16 s | Pixie compose: four photos added, thumb holding the mic | "Snap them. Say what they are." |
+| 9–16 s | Picksy compose: four photos added, thumb holding the mic | "Snap them. Say what they are." |
 | 16–22 s | Fields filling in by themselves, prices appearing | *(no voice — let it land)* |
 | 22–27 s | Share sheet, WhatsApp, link sent | "Send one link." |
 | 27–35 s | Second phone: taps a card; then taps a specific suit *inside* one photo | "They tap the one they mean. Even inside a photo." |
 | 35–42 s | First phone: bars moving live, verdict card | "And you get an answer." |
-| 42–45 s | Mark and line | "Pixie. One link. Everyone picks." |
+| 42–45 s | Mark and line | "Picksy. One link. Everyone picks." |
 
 Shoot vertical, 9:16. Two real phones, no screen recordings of a desktop browser. Natural light.
 
@@ -985,7 +994,7 @@ Seed in family and university WhatsApp groups during wedding season, when the qu
 
 ## 19. Definition of done
 
-Pixie v1 is done when a person who has never seen it can, on a phone, on mobile data:
+Picksy v1 is done when a person who has never seen it can, on a phone, on mobile data:
 
 1. Open the production URL and understand what it is within ten seconds.
 2. Create a session with four photos in under a minute, using voice.
@@ -1016,7 +1025,7 @@ And the repository has: a green `npm run build`, a green `npm test`, a `DECISION
 | How long is data kept? | 30 days, then deleted. |
 | Can a voter change their mind? | Yes, until the session closes. |
 | Urdu or English? | Both, per the string table in §16.2. |
-| What is the repository called? | `pixie`, private, owner from `gh api user`. |
-| Where does it deploy? | Vercel project `pixie`, production from `main`. |
+| What is the repository called? | `picksy`, private, owner from `gh api user`. |
+| Where does it deploy? | Vercel project `picksy`, production from `main`. |
 
 Anything not on this list and not elsewhere in this document: pick the simplest option consistent with what is already built, record it in `DECISIONS.md`, and keep going.

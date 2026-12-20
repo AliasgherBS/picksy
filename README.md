@@ -1,8 +1,8 @@
-# Pixie
+# Picksy
 
 **One link. Everyone picks.**
 
-Pixie turns "which one should I get?" from a mess of WhatsApp photos into a single
+Picksy turns "which one should I get?" from a mess of WhatsApp photos into a single
 shareable link with a live answer. Photograph 2–6 options, say out loud what they
 are, and send one link. Everyone taps the one they like — including the exact item
 *inside* a photo that holds four of them — and you watch the answer arrive.
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Pixie runs with **zero credentials**. With no environment variables set it uses an
+Picksy runs with **zero credentials**. With no environment variables set it uses an
 in-memory session store, writes uploads to `public/uploads`, and serves canned AI
 responses. See "Local fallback mode" below.
 
@@ -64,7 +64,7 @@ absent, so the whole product is exercisable on a laptop with no accounts.
 | --- | --- | --- |
 | Session store | Upstash Redis | In-memory map with TTLs (`lib/redis.ts`) |
 | Image storage | Vercel Blob, uploaded direct from the browser | `POST /api/upload/local` writes `public/uploads` |
-| Models | OpenAI through the AI SDK | `PIXIE_FIXTURES` canned responses (`lib/fixtures.ts`) |
+| Models | OpenAI through the AI SDK | `PICKSY_FIXTURES` canned responses (`lib/fixtures.ts`) |
 
 `GET /api/health` reports which of the three is live:
 
@@ -85,7 +85,7 @@ and the landing page therefore seed the sample session on demand.
 | `BLOB_READ_WRITE_TOKEN` | Direct-to-Blob uploads | Local `public/uploads` |
 | `OPENAI_API_KEY` | Transcription, structure, describe, regions | Fixture responses |
 | `NEXT_PUBLIC_SITE_URL` | Absolute share links and OG URLs | `http://localhost:3000` |
-| `PIXIE_FIXTURES` | Force fixture mode even with a key | Off |
+| `PICKSY_FIXTURES` | Force fixture mode even with a key | Off |
 
 `lib/env.ts` is the only file that reads `process.env`. Never commit `.env*`.
 
@@ -107,18 +107,18 @@ been deployed. These are the steps, in order, once those tools exist.
    ```
 2. Create the repository from this folder and push `main`:
    ```powershell
-   gh repo create pixie --private --source=. --remote=origin --push
+   gh repo create picksy --private --source=. --remote=origin --push
    ```
 3. Link the Vercel project:
    ```powershell
-   vercel link --yes --project pixie
+   vercel link --yes --project picksy
    ```
 4. Add the storage the real adapters expect:
    ```powershell
    vercel integration add upstash
    ```
    ```powershell
-   vercel blob store add pixie-images
+   vercel blob store add picksy-images
    ```
 5. Add the model key and the site URL to the project's environment. Use the
    existing Ruko Zara OpenAI key:

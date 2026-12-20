@@ -52,7 +52,7 @@ export async function DELETE(request: Request, { params }: Context) {
   if (!isOwner(result.session, ownerKey)) return forbidden();
 
   await deleteSession(result.session);
-  console.info(`pixie session deleted ${id}`);
+  console.info(`picksy session deleted ${id}`);
   return new NextResponse(null, { status: 204 });
 }
 

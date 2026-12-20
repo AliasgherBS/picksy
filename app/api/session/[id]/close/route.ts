@@ -29,6 +29,6 @@ export async function POST(
   if (!isOwner(result.session, body?.ownerKey ?? null)) return forbidden();
 
   await closeSession(result.session);
-  console.info(`pixie session closed ${id}`);
+  console.info(`picksy session closed ${id}`);
   return NextResponse.json({ closed: true });
 }

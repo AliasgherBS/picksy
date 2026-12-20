@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
-      // A leading underscore is Pixie's mark for "destructured only to drop
+      // A leading underscore is Picksy's mark for "destructured only to drop
       // it" — stripping ownerKey, stripping the un-persisted vision copy.
       "@typescript-eslint/no-unused-vars": [
         "warn",

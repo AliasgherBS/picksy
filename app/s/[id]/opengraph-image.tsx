@@ -1,7 +1,7 @@
 /**
  * The WhatsApp preview for a session (§11.4).
  *
- * This is the single highest-leverage surface in Pixie: it is what a person
+ * This is the single highest-leverage surface in Picksy: it is what a person
  * sees before deciding whether to tap. It therefore shows the actual
  * photographs in an actual grid with the actual question, never a generic
  * card with a logo on it.
@@ -44,7 +44,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             fontWeight: 700,
           }}
         >
-          <div style={{ display: 'flex', color: ACCENT, fontSize: 36 }}>pixie</div>
+          <div style={{ display: 'flex', color: ACCENT, fontSize: 36 }}>picksy</div>
           <div style={{ display: 'flex', marginTop: 16 }}>This link has expired</div>
         </div>
       ),
@@ -143,7 +143,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
               color: '#e8e1d6',
             }}
           >
-            Tap the one you like · {options.length} options · pixie
+            Tap the one you like · {options.length} options · picksy
           </div>
         </div>
       </div>

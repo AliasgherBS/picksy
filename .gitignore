@@ -40,5 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# pixie local-fallback uploads (no Blob credentials)
+# picksy local-fallback uploads (no Blob credentials)
 /public/uploads

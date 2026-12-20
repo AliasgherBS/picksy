@@ -4,11 +4,11 @@
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PixieMark } from '@/components/icons';
+import { PicksyMark } from '@/components/icons';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What Pixie keeps, for how long, and what it never asks for.',
+  description: 'What Picksy keeps, for how long, and what it never asks for.',
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <header className="bar">
         <div className="wrap row" style={{ justifyContent: 'space-between' }}>
           <Link className="mark" href="/">
-            <PixieMark size={20} /> pixie
+            <PicksyMark size={20} /> picksy
           </Link>
           <Link className="btn btn-quiet" href="/new">
             Ask people
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <h1>Privacy</h1>
 
         <p>
-          <b>No account, ever.</b> Pixie never asks for your name, your number
+          <b>No account, ever.</b> Picksy never asks for your name, your number
           or your email, and there is nothing to sign up for. The person asking
           and the people answering are all anonymous to us.
         </p>
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
           photograph it is stored at a long, unguessable web address. We do not
           list it anywhere and it will not turn up in a search, but anybody who
           has that address can open the picture directly, exactly as anybody
-          you forward the link to can see the options. Treat a Pixie link the
+          you forward the link to can see the options. Treat a Picksy link the
           way you would treat a photo you have sent to a group: once it is out,
           it is out. Do not put anything in a photograph that you would mind a
           stranger seeing.
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
 
         <p>
           <b>Votes are tied to a browser, not a person.</b> The first time you
-          vote, Pixie sets one cookie holding a random id. That is how it knows
+          vote, Picksy sets one cookie holding a random id. That is how it knows
           to move your vote rather than add a second one when you change your
           mind. It holds nothing else, it is not shared with anyone, and
           clearing your cookies makes you a new voter. A name on a vote is
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
         </p>
 
         <p>
-          <Link href="/">← Back to Pixie</Link>
+          <Link href="/">← Back to Picksy</Link>
         </p>
       </main>
     </>
