@@ -73,6 +73,11 @@ export function RegionEditor({
   const [drawing, setDrawing] = useState<Box | null>(null);
   const start = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const [hintGone, setHintGone] = useState(regions.length > 0);
+  /**
+   * Suggestions the picker has waved away. A bad box must not sit on top of
+   * the photograph refusing to let them draw their own (§W17).
+   */
+  const [dismissed, setDismissed] = useState<string[]>([]);
 
   /**
    * Size the frame to the photograph rather than letting CSS letterbox it.
@@ -191,6 +196,7 @@ export function RegionEditor({
 
   const unconfirmed = (suggestions ?? []).filter(
     (one) =>
+      !dismissed.includes(one.id) &&
       !regions.some(
         (region) =>
           Math.abs(region.x - one.x) < 0.04 && Math.abs(region.y - one.y) < 0.04,
@@ -232,9 +238,8 @@ export function RegionEditor({
         />
 
         {unconfirmed.map((one, index) => (
-          <button
+          <div
             key={one.id ?? index}
-            type="button"
             className="region region-suggested"
             style={{
               left: `${one.x * 100}%`,
@@ -242,17 +247,34 @@ export function RegionEditor({
               width: `${one.w * 100}%`,
               height: `${one.h * 100}%`,
             }}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              confirm(one);
-            }}
-            aria-label={`Use the suggested box${one.label ? ` for ${one.label}` : ''}`}
           >
-            <span className="region-suggest-tick">
-              <Check size={16} />
-            </span>
-          </button>
+            <button
+              type="button"
+              className="region-suggest-take"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                confirm(one);
+              }}
+              aria-label={`Use the suggested box${one.label ? ` for ${one.label}` : ''}`}
+            >
+              <span className="region-suggest-tick">
+                <Check size={16} />
+              </span>
+            </button>
+            <button
+              type="button"
+              className="region-remove region-suggest-drop"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                setDismissed((before) => [...before, one.id]);
+              }}
+              aria-label={`Dismiss the suggested box${one.label ? ` for ${one.label}` : ''}`}
+            >
+              <X size={14} />
+            </button>
+          </div>
         ))}
 
         {regions.map((region, index) => (
@@ -308,7 +330,8 @@ export function RegionEditor({
             onClick={onSuggest}
             disabled={suggesting}
           >
-            {suggesting ? <Spinner size={18} /> : <Sparkle size={18} />} Suggest
+            {suggesting ? <Spinner size={18} /> : <Sparkle size={18} />}
+            {unconfirmed.length > 0 ? 'Suggest again' : 'Find them for me'}
           </button>
         ) : null}
         <button

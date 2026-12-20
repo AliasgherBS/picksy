@@ -17,6 +17,7 @@ import { RegionEditor } from '@/components/region-editor';
 import { MicButton } from '@/components/mic-button';
 import { useToast } from '@/components/toast';
 import { Field } from '@/components/field';
+import { newRegionId } from '@/lib/ids.ts';
 import { t } from '@/lib/language.ts';
 import type { Locale } from '@/lib/language.ts';
 import {
@@ -55,6 +56,9 @@ export function Compose({ uploadMode }: Props) {
   const [transcript, setTranscript] = useState('');
   const [thinking, setThinking] = useState<'structure' | 'describe' | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
+  /** Dashed, unconfirmed boxes per option, keyed by local id (§W17). */
+  const [suggested, setSuggested] = useState<Record<string, Region[]>>({});
+  const [suggesting, setSuggesting] = useState<string | null>(null);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -298,6 +302,58 @@ export function Compose({ uploadMode }: Props) {
   );
 
   /** Fill every option that still has no title, from its photograph alone. */
+  /**
+   * Ask the model where the separate items are in one photograph. On demand
+   * only: nothing here runs unless the picker taps for it, and a suggestion
+   * stays a proposal until they confirm it (§10.3, §W17).
+   */
+  const suggestRegions = useCallback(
+    async (option: DraftOption) => {
+      setSuggesting(option.localId);
+      try {
+        const response = await fetch('/api/options/regions', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ url: option.aiUrl ?? option.url }),
+        });
+        if (!response.ok) {
+          toast(t('ai.busy', draft.locale));
+          return;
+        }
+        const answer = (await response.json()) as {
+          regions: { label: string | null; x: number; y: number; w: number; h: number }[];
+          degraded?: string;
+          message?: string;
+        };
+        if (answer.degraded) {
+          toast(answer.message ?? t('ai.busy', draft.locale));
+          return;
+        }
+        if (answer.regions.length === 0) {
+          toast('Nothing found in that one. Mark them yourself.');
+          return;
+        }
+        setSuggested((before) => ({
+          ...before,
+          [option.localId]: answer.regions.map((one) => ({
+            id: newRegionId(),
+            label: one.label,
+            source: 'ai' as const,
+            x: one.x,
+            y: one.y,
+            w: one.w,
+            h: one.h,
+          })),
+        }));
+      } catch {
+        toast(t('ai.busy', draft.locale));
+      } finally {
+        setSuggesting(null);
+      }
+    },
+    [draft.locale, toast],
+  );
+
   const describeMissing = useCallback(async () => {
     const blanks = draft.options.filter(
       (option) => option.url && !option.title.trim(),
@@ -671,6 +727,9 @@ export function Compose({ uploadMode }: Props) {
                 onChange={(regions: Region[]) =>
                   patchOption(option.localId, { regions })
                 }
+                suggestions={suggested[option.localId]}
+                suggesting={suggesting === option.localId}
+                onSuggest={() => void suggestRegions(option)}
                 onDone={() => setMarking(null)}
               />
             );
