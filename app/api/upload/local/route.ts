@@ -23,6 +23,15 @@ export async function POST(request: Request) {
   if (env.blobMode !== 'local') {
     return fail(501, 'local_upload_disabled', 'This deployment uploads to Blob.');
   }
+  // A deployed app has no writable disk, so say so plainly rather than
+  // letting the write fail with a 500 nobody can read.
+  if (env.isProduction) {
+    return fail(
+      501,
+      'blob_not_configured',
+      'This deployment has no image storage. Set BLOB_READ_WRITE_TOKEN.',
+    );
+  }
 
   const form = await request.formData().catch(() => null);
   const file = form?.get('file');
