@@ -84,12 +84,15 @@ They are tried in order, and the order is about money rather than quality:
 | Rung | Models | Costs |
 | --- | --- | --- |
 | 1. Gemini | `gemini-flash-lite-latest`, `gemini-flash-latest`, `gemini-3.5-transcribe` | Free tier |
-| 2. OpenRouter | three `:free` models, tried in turn | Free, ~50 calls a day |
+| 2. OpenRouter | `:free` models only, two tried per request | Free, ~50 calls a day |
 | 3. OpenAI | `gpt-4o-mini`, `gpt-4o-mini-transcribe` | Real money — last resort only |
 
 A rung that fails, or answers with something the schema refuses, hands the
 request to the next rung; the caller sees one answer and spends one unit of
-its daily quota either way. Set `PICKSY_PAID_FALLBACK=0` to drop rung 3 and
+its daily quota either way. The whole ladder runs on a 27-second clock, under
+the 30 seconds every model route allows, and a free rung is never allowed to
+spend the paid rung's share — measured with the Gemini key broken, a complete
+answer still arrives in 12.9 s. Set `PICKSY_PAID_FALLBACK=0` to drop rung 3 and
 never spend anything. With no keys at all, every stage uses fixtures.
 
 `npm run ai:check` asks each rung the same question with the other providers'
