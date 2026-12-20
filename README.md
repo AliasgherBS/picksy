@@ -64,13 +64,53 @@ absent, so the whole product is exercisable on a laptop with no accounts.
 | --- | --- | --- |
 | Session store | Upstash Redis | In-memory map with TTLs (`lib/redis.ts`) |
 | Image storage | Vercel Blob, uploaded direct from the browser | `POST /api/upload/local` writes `public/uploads` |
-| Models | OpenAI through the AI SDK | `PICKSY_FIXTURES` canned responses (`lib/fixtures.ts`) |
+| Models | A ladder of providers, free ones first (see below) | `PICKSY_FIXTURES` canned responses (`lib/fixtures.ts`) |
 
 `GET /api/health` reports which of the three is live:
 
 ```
-{"ok":true,"store":"memory","blob":"local","ai":"fixtures"}
+{"ok":true,"store":"memory","blob":"local","ai":"gemini","aiLadder":["gemini","openrouter","openai"]}
 ```
+
+## Which model answers
+
+Picksy asks four things of a model: turn a recording into text, pull options
+and prices out of that text, write a title for a photograph, and find the
+separate items inside one photograph. Any of the three providers below can do
+the first, second and fourth; only Gemini and OpenAI can do audio.
+
+They are tried in order, and the order is about money rather than quality:
+
+| Rung | Models | Costs |
+| --- | --- | --- |
+| 1. Gemini | `gemini-flash-lite-latest`, `gemini-flash-latest`, `gemini-3.5-transcribe` | Free tier |
+| 2. OpenRouter | three `:free` models, tried in turn | Free, ~50 calls a day |
+| 3. OpenAI | `gpt-4o-mini`, `gpt-4o-mini-transcribe` | Real money — last resort only |
+
+A rung that fails, or answers with something the schema refuses, hands the
+request to the next rung; the caller sees one answer and spends one unit of
+its daily quota either way. Set `PICKSY_PAID_FALLBACK=0` to drop rung 3 and
+never spend anything. With no keys at all, every stage uses fixtures.
+
+`npm run ai:check` asks each rung the same question with the other providers'
+keys hidden, which is the only way to tell a working rung from one that is
+being covered for by the rung below it:
+
+```
+ladder: gemini > openrouter > openai
+
+yes  gemini        1138 ms  {"title":"Red patterned print","note":"Geometric design with diagonal stripes"}
+NO   openrouter   22125 ms  (provider)
+yes  openai        2404 ms  {"title":"Red patterned fabric","note":"Diagonal stripes add texture."}
+```
+
+A `NO` on the free middle rung is normal: those pools are shared and are
+regularly rate-limited upstream. It costs nothing but a slower first answer.
+
+**The free quotas are shared.** One key per provider serves all four Banao
+apps, so the ~50 free OpenRouter calls a day and the Gemini free tier are a
+common pool, not a per-app allowance. Use `PICKSY_FIXTURES=1` for interface
+work and save the live calls for testing what the models actually do.
 
 The in-memory store lives inside one process, so sessions do not survive a dev
 server restart and `npm run seed:demo` cannot reach the running server. `/demo`
@@ -83,7 +123,10 @@ and the landing page therefore seed the sample session on demand.
 | `UPSTASH_REDIS_REST_URL` | Session and vote storage | In-memory store |
 | `UPSTASH_REDIS_REST_TOKEN` | Same | In-memory store |
 | `BLOB_READ_WRITE_TOKEN` | Direct-to-Blob uploads | Local `public/uploads` |
-| `OPENAI_API_KEY` | Transcription, structure, describe, regions | Fixture responses |
+| `GEMINI_API_KEY` | Rung 1: all four stages, free | Ladder starts lower |
+| `OPENROUTER_API_KEY` | Rung 2: everything but audio, free | Ladder skips it |
+| `OPENAI_API_KEY` | Rung 3: all four stages, paid | Ladder has no paid rung |
+| `PICKSY_PAID_FALLBACK` | Set to `0` to refuse to spend money, ever | Paid rung allowed |
 | `NEXT_PUBLIC_SITE_URL` | Absolute share links and OG URLs | `http://localhost:3000` |
 | `PICKSY_FIXTURES` | Force fixture mode even with a key | Off |
 
