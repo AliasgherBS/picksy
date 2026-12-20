@@ -841,3 +841,92 @@ Generating images with Figma AI was offered first and would have matched the
 script more exactly, but it spends the owner's credits and they had not
 answered, so the free route was taken rather than their money. The generator
 script `scripts/make-demo-images.ts` is deleted; it has nothing left to make.
+
+## D50. Links that say what they are
+
+A link read `/s/4j768b24jm`. Pasted into a chat by someone's mother, that
+looks like something you should not tap, and it tells the person receiving
+it nothing about what they are being asked.
+
+Links now read `/s/mehndi-4j768b24jm` — a slug built from the question,
+falling back to the option names when the question is thin, capped at 40
+characters, with filler words dropped so "Which one should I order for the
+shop?" becomes `order-shop`.
+
+The important part is where the id sits: **last**. The slug is decoration in
+front of it and `resolveSessionId` throws it away, taking the final ten
+characters after a hyphen. Three things follow, and they are the reason for
+the design:
+
+- A slug can never collide, so it needs no uniqueness check and no round
+  trip to the store.
+- Every link already sent keeps working, including bare-id links from before
+  this change, and links whose slug no longer matches a renamed session.
+- Junk is rejected on shape alone, before any lookup.
+
+A question written only in Urdu slugs to nothing, and the link stays a bare
+id rather than carrying a line of percent-encoded Nastaliq that nobody could
+read or retype. `test/slug.test.ts` covers that case, the old-link
+guarantee, and traversal junk.
+
+## D51. Typefaces with a point of view
+
+The first pass used Bricolage Grotesque over Inter. The owner's read was
+that it "looks very ai-ish", and that is fair: it is the pairing every
+generated landing page arrives with.
+
+The display face is now **Fraunces**, loaded as a variable font with its
+`SOFT` and `WONK` axes turned up, and the accent phrase of the headline set
+in its italic. It is an old-style serif with soft, slightly irregular
+serifs — warm and a bit hand-cut rather than machined. Body is **Instrument
+Sans**, labels are **DM Mono**.
+
+Two constraints shaped the choice. It had to be elegant without being
+bridal: no script face, nothing that would make the product read as
+women's-wedding-only when it is equally for a man buying a belt or a shop
+owner asking customers. And it had to survive next to Nastaliq.
+
+One trap worth recording: passing `weight` and `axes` together to
+`next/font/google` fails the build with "Axes can only be defined for
+variable fonts when the weight property is not specified". Naming weights
+pins the font to static cuts. Leaving `weight` out is what loads the
+variable font and makes the axes available at all.
+
+## D52. The scene is local, or it is nobody's
+
+The first draft of the landing copy had a mother in Karachi and a daughter
+in Toronto. The owner cut it: the market is Pakistan, and the diaspora
+framing makes the reader a spectator.
+
+The scene is now one that the reader has lived. Ammi is three hours into
+Anarkali, the uncle at the shop has pulled out eleven suits, she video-calls
+and the signal is gone, and you are in a lecture unable to tell which green
+she means. The mock chat is in the register people actually type — "beta
+kaunsa lun?", "dono green hain", "uncle says is wala better hai", "which one
+is is wala" — and the eyebrow names real bazaars.
+
+This is also why the product is not pitched as diaspora software. The
+distance that matters is usually a few kilometres and a lecture, not an
+ocean.
+
+## D53. Colour from a supplied palette
+
+The owner supplied five colours and asked the product to be built from them
+rather than from anything invented:
+
+| Role | Colour | |
+| --- | --- | --- |
+| The field, every page | Dark green | `#0A3323` |
+| Winning, the leading bar | Moss green | `#839958` |
+| Every card, sheet and input | Beige | `#F7F4D5` |
+| Primary action, your own pick | Rosy brown | `#D3968C` |
+| Raised panels, the warm wash | Midnight green | `#105666` |
+
+The mapping is not arbitrary. Moss and rose carry two different facts that
+the old design conflated: rose is the option **you** picked, moss is the
+option that is **winning**. Deep green also happens to be the right room for
+photographs of mehndi clothes, which is most of what this product holds.
+
+One correction the palette forced: the primary button started as white text
+on rosy brown, which is 2.4:1 and fails. It is dark green on rosy brown,
+which is 5.4:1.

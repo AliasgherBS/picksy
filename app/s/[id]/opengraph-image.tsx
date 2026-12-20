@@ -9,6 +9,7 @@
 /* Satori draws plain <img>; next/image has no meaning inside an OG image. */
 /* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from 'next/og';
+import { resolveSessionId } from '@/lib/slug.ts';
 import { isId } from '@/lib/ids.ts';
 import { readSession } from '@/lib/session.ts';
 import { gridShape, ogImageSrc } from '@/lib/og.ts';
@@ -24,7 +25,9 @@ const INK = '#191511';
 const ACCENT = '#c2410c';
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: segment } = await params;
+  // The link may carry a readable slug in front of the id (D50).
+  const id = resolveSessionId(segment) ?? segment;
   const result = isId('session', id) ? await readSession(id) : { status: 'missing' as const };
 
   if (result.status !== 'ok') {

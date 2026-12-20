@@ -55,7 +55,14 @@ function resolveLocal(rel: string, spec: string): string | null {
 
 const BROWSER_DIRS = ['components', 'lib/client'];
 /** The only `lib/` modules a browser file may import for their values. */
-const BROWSER_SAFE_LIB = ['lib/language', 'lib/ids', 'lib/limits'];
+const BROWSER_SAFE_LIB = [
+  'lib/language',
+  'lib/ids',
+  'lib/limits',
+  // Pure string work over an id, so the share sheet builds the same link
+  // the server does (DECISIONS.md D50).
+  'lib/slug',
+];
 
 test('components/ and lib/client/ never import server-only lib modules', () => {
   const offenders: string[] = [];

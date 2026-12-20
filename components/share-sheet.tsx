@@ -11,21 +11,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { Copy, Share, WhatsApp, X } from './icons';
 import { useToast } from './toast';
 import { t } from '@/lib/language.ts';
+import { sessionPath } from '@/lib/slug.ts';
 import type { Locale } from '@/lib/language.ts';
 
-export function shareableUrl(sessionId: string): string {
-  return `${window.location.origin}/s/${sessionId}`;
+export function shareableUrl(
+  sessionId: string,
+  question?: string | null,
+  optionTitles: readonly (string | null | undefined)[] = [],
+): string {
+  return `${window.location.origin}${sessionPath(sessionId, question, optionTitles)}`;
 }
 
 export function ShareSheet({
   sessionId,
   question,
+  optionTitles = [],
   locale = 'en',
   open,
   onClose,
 }: {
   sessionId: string;
   question: string;
+  /** Used to make the link readable when the question alone will not do. */
+  optionTitles?: readonly (string | null | undefined)[];
   locale?: Locale;
   open: boolean;
   onClose: () => void;
@@ -38,9 +46,12 @@ export function ShareSheet({
     // The origin and the share capability are both browser facts, so neither
     // can be read during render without a hydration mismatch.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setUrl(shareableUrl(sessionId));
+    setUrl(shareableUrl(sessionId, question, optionTitles));
     setCanShare(typeof navigator !== 'undefined' && 'share' in navigator);
-  }, [sessionId]);
+    // optionTitles is a fresh array each render; its contents are what
+    // matter, so depend on the joined string rather than the identity.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, question, optionTitles.join('\u0000')]);
 
   const message = `${question}\n${url}`;
 

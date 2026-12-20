@@ -10,6 +10,7 @@
  * hand someone a real image file without shipping a rendering library.
  */
 import { useRef, useState } from 'react';
+import { sessionPath } from '@/lib/slug.ts';
 import NextImage from 'next/image';
 import { Check, Download, PicksyMark, Share } from './icons';
 import { isRtl, t } from '@/lib/language.ts';
@@ -324,7 +325,11 @@ export function VerdictCard({
   };
 
   const share = async () => {
-    const url = `${location.origin}/s/${session.id}`;
+    const url = `${location.origin}${sessionPath(
+      session.id,
+      session.question,
+      session.options.map((option) => option.title),
+    )}`;
     const text = `${headline} — ${session.question}`;
     try {
       if (navigator.share) {
@@ -423,7 +428,11 @@ export function VerdictCard({
         <button type="button" className="btn" onClick={() => void share()}>
           <Share size={18} /> Share result
         </button>
-        <a className="btn btn-quiet" href={`/s/${session.id}`}>
+        <a className="btn btn-quiet" href={sessionPath(
+          session.id,
+          session.question,
+          session.options.map((option) => option.title),
+        )}>
           Back to the picks
         </a>
       </div>

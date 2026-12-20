@@ -6,6 +6,7 @@
  * must never come from a cache.
  */
 import type { Metadata } from 'next';
+import { resolveSessionId } from '@/lib/slug.ts';
 import { notFound } from 'next/navigation';
 import { isId } from '@/lib/ids.ts';
 import { publicSession, readSession } from '@/lib/session.ts';
@@ -23,7 +24,9 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { id: segment } = await params;
+  // The link may carry a readable slug in front of the id (D50).
+  const id = resolveSessionId(segment) ?? segment;
   if (!isId('session', id)) return { title: 'Not found' };
   const result = await readSession(id);
   if (result.status !== 'ok') return { title: 'This link has expired' };
@@ -36,7 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SessionPage({ params, searchParams }: Props) {
-  const { id } = await params;
+  const { id: segment } = await params;
+  // The link may carry a readable slug in front of the id (D50).
+  const id = resolveSessionId(segment) ?? segment;
   if (!isId('session', id)) notFound();
 
   const result = await readSession(id);

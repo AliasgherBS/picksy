@@ -352,6 +352,7 @@ export function VoteIsland({
       <ShareSheet
         sessionId={session.id}
         question={session.question}
+        optionTitles={session.options.map((option) => option.title)}
         locale={locale}
         open={sharing}
         onClose={() => setSharing(false)}

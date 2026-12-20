@@ -2,10 +2,11 @@
  * The landing page (§7.1 P1, §16.3, §17.2).
  *
  * A judge opens a cold URL and decides in about four seconds, so the page
- * leads with the problem rather than the features: someone far away sends a
- * pile of photographs to a group chat, and the answer that comes back is a
- * muddle. The chat and the answered version sit side by side, and only then
- * do the three things that make it work get named (DECISIONS.md D47).
+ * leads with the scene rather than the features: your mother is deep in
+ * Anarkali with the shopkeeper pulling suits off the shelf, you are in a
+ * lecture, and the video call is breaking up. The chat and the answered
+ * version sit side by side, and only then do the three things that make it
+ * work get named (DECISIONS.md D47, D52).
  */
 import Image from 'next/image';
 import Link from 'next/link';
@@ -22,7 +23,7 @@ const FRAMES = [
   {
     icon: Camera,
     title: 'Put the photos up',
-    body: 'Two to six. Or one photo with everything in it.',
+    body: 'Two to six. Or one photo of the whole shelf.',
   },
   {
     icon: Share,
@@ -32,7 +33,7 @@ const FRAMES = [
   {
     icon: Mic,
     title: 'Read the answer',
-    body: 'Who picked what, and in their words, why.',
+    body: 'Who picked what, and in their own words, why.',
   },
 ];
 
@@ -40,18 +41,18 @@ const FRAMES = [
 const POWERS = [
   {
     tag: 'One link, everyone',
-    title: 'Ask one person or twenty',
-    body: 'A chat can only ask one person at a time. Your link can go to the family group, to three friends, or to a customer — and every tap lands in the same place.',
+    title: 'Ask one person or the whole family',
+    body: 'A call only reaches whoever picked up. Your link goes to the cousins group, to two friends, or to a customer — and every tap lands in the same place, counted.',
   },
   {
     tag: 'The hard one',
     title: 'Four things in one photo',
-    body: 'Sent a photo of the whole rack? Mark what is in it and people tap the exact one — no more "the green one" when two of them are green.',
+    body: 'She photographs the whole shelf, not each suit. Mark what is in the picture and people tap the exact one — no more "the green one" when two of them are green.',
   },
   {
     tag: 'Not just a number',
     title: 'Names, and the why',
-    body: 'Everyone can leave their name and a line of reasoning. You get a count, and you get the reason behind it, which is the part you actually needed.',
+    body: 'Everyone leaves their name and a line of reasoning. You get the count, and you get why — which is the part that actually settles it.',
   },
 ];
 
@@ -88,17 +89,17 @@ export default async function Home() {
       <main className="wrap landing">
         <section className="hero">
           <p className="eyebrow">
-            For anyone who has been sent forty photos and asked &ldquo;which
-            one?&rdquo;
+            Anarkali · Tariq Road · Ichra · Saddar · every bazaar at 6pm
           </p>
           <h1 className="hero-title">
-            Help them pick. <em>Properly.</em>
+            She&rsquo;s in the bazaar. You&rsquo;re not. <em>Pick anyway.</em>
           </h1>
           <p className="hero-sub">
-            Your mother sends twelve photos from a shop in Karachi. You are in
-            Toronto, scrolling, trying to work out which dupatta she means.
-            Picksy turns that pile into one link — she sends it to you, or to
-            the whole family, and everyone taps the one they like and says why.
+            Ammi is three hours into Anarkali and the uncle at the shop has
+            pulled out eleven suits. She video-calls you. You are in a lecture,
+            the signal is gone, and you cannot tell which green she means.
+            Picksy is where she puts the photos instead — one link, and you tap
+            the exact one while she is still standing at the counter.
           </p>
 
           <div className="hero-actions">
@@ -113,21 +114,21 @@ export default async function Home() {
 
         <section className="contrast">
           <div className="panel-chaos">
-            <span className="panel-label">In the group chat</span>
-            <h3>Twelve photos and a guess</h3>
+            <span className="panel-label">On the call, signal dropping</span>
+            <h3>Eleven photos and a guess</h3>
             <div className="chat">
               <div className="bubble-dump" aria-hidden="true">
                 {Array.from({ length: 12 }, (_, index) => (
                   <i key={index} />
                 ))}
               </div>
-              <p className="bubble bubble-them">which one beta?</p>
+              <p className="bubble bubble-them">beta kaunsa lun?</p>
               <p className="bubble bubble-you">the green one</p>
-              <p className="bubble bubble-them">which green one??</p>
+              <p className="bubble bubble-them">dono green hain</p>
               <p className="bubble bubble-them">
-                and chachi says she likes the 4th
+                uncle says is wala better hai
               </p>
-              <p className="bubble bubble-you">4th of which photo</p>
+              <p className="bubble bubble-you">which one is is wala</p>
             </div>
             <p className="chat-note">
               One person at a time, nothing added up, and no way to point at
@@ -158,7 +159,7 @@ export default async function Home() {
                 <span className="clear-count">2</span>
               </div>
               <div className="clear-row">
-                <b>Grey</b>
+                <b>Orange</b>
                 <span className="clear-track">
                   <i style={{ width: '10%' }} />
                 </span>
@@ -167,13 +168,13 @@ export default async function Home() {
             </div>
             <div className="clear-reasons">
               <p className="clear-reason">
-                <b>Ammi</b> — the green one suits the mehndi best
+                <b>Ammi</b> — green goes with the mehndi theme
               </p>
               <p className="clear-reason">
-                <b>Sara</b> — red clashes with the stage lighting
+                <b>Sara</b> — red will wash out under the stage lights
               </p>
               <p className="clear-reason">
-                <b>Chachi</b> — second from the left on the counter photo
+                <b>Chachi</b> — third one in the shop window, not the second
               </p>
             </div>
           </div>
@@ -198,9 +199,9 @@ export default async function Home() {
             <article className="power">
               <span className="power-tag">Tap inside the photo</span>
               <p>
-                One photo of the whole counter. Mark what is on it once, and
-                every person who opens the link taps the exact item — even when
-                two of them are nearly the same colour.
+                One photo of the whole shop window. Mark what is in it once,
+                and everyone who opens the link taps the exact item — even
+                when two of them are nearly the same colour.
               </p>
               <div className="power-demo">
                 <div className="region-demo">
@@ -244,9 +245,9 @@ export default async function Home() {
             <article className="power">
               <span className="power-tag">Or just say it</span>
               <p>
-                Nobody wants to type six names and six prices on a phone. Hold
-                the microphone and talk, or let the assistant read the photos
-                and fill them in. Every field stays yours to edit.
+                Nobody is typing six names and six prices standing in a shop.
+                Hold the microphone and say it, or let the assistant read the
+                photos and fill them in. Every field stays yours to edit.
               </p>
               <div className="power-demo voice-demo">
                 <div className="voice-wave" aria-hidden="true">

@@ -9,6 +9,7 @@
  * this path, never in front of it (§10.3).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { sessionPath } from '@/lib/slug.ts';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import NextImage from 'next/image';
@@ -444,7 +445,12 @@ export function Compose({ uploadMode }: Props) {
         at: Date.now(),
       });
       clearDraft();
-      router.push(`/s/${made.id}?k=${made.ownerKey}&new=1`);
+      const path = sessionPath(
+        made.id,
+        draft.question,
+        draft.options.map((option) => option.title),
+      );
+      router.push(`${path}?k=${made.ownerKey}&new=1`);
     } catch {
       toast(t('err.generic'), 'warn');
       setCreating(false);
@@ -850,6 +856,13 @@ function DropZone({
         </button>
       </div>
       <p className="small faint">JPEG, PNG, WebP or HEIC. Up to 8 MB each.</p>
+      {/* The region feature is invisible until someone has a photo with
+          several things in it, so say so before they take it (D47). */}
+      <p className="hint-region">
+        <span aria-hidden="true">◳</span> Several things in one photo? Add it
+        anyway — you can mark each one afterwards and people tap the exact
+        item.
+      </p>
     </div>
   );
 }

@@ -12,44 +12,44 @@
   color-scheme: light;
 
   /* --- the field: the page itself, which photographs sit against --- */
-  --field: #2b1b33;
-  --field-deep: #1d1123;
-  --field-soft: #3a2544;
+  --field: #0a3323;
+  --field-deep: #061d14;
+  --field-soft: #105666;
   --field-line: #ffffff1f;
 
   /* --- cream: every card, sheet and input --- */
-  --paper: #f9f3e8;
-  --card: #fffdf8;
-  --card-deep: #f1e8d8;
-  --line: #e4d9c6;
+  --paper: #f7f4d5;
+  --card: #fbf9e6;
+  --card-deep: #ece7c2;
+  --line: #ddd8ad;
 
   /* --- ink, on cream --- */
-  --ink: #1c1118;
-  --ink-soft: #6d5f68;
-  --ink-faint: #9c8e97;
+  --ink: #0a3323;
+  --ink-soft: #4a6354;
+  --ink-faint: #8a9b86;
 
   /* --- ink, on the field --- */
-  --on-field: #f6eee6;
-  --on-field-soft: #c9b6cd;
-  --on-field-faint: #9a85a0;
+  --on-field: #f7f4d5;
+  --on-field-soft: #b4c9ad;
+  --on-field-faint: #7f9a86;
 
   /* --- accents --- */
-  --accent: #f2613f;
-  --accent-deep: #d2410c;
-  --accent-ink: #7c2d12;
-  --accent-soft: #fde8e0;
-  --gold: #e8b14c;
-  --gold-deep: #b8822a;
-  --gold-soft: #fbf0d8;
-  --mint: #3fae84;
-  --good: #2f7a5c;
-  --warn: #a16207;
+  --accent: #d3968c;
+  --accent-deep: #b46e63;
+  --accent-ink: #7d4a41;
+  --accent-soft: #f4e2de;
+  --gold: #839958;
+  --gold-deep: #5f7340;
+  --gold-soft: #e6ead0;
+  --mint: #839958;
+  --good: #839958;
+  --warn: #b46e63;
 
   /* --- depth --- */
-  --shadow-sm: 0 1px 2px rgba(20, 10, 24, 0.08);
-  --shadow: 0 2px 4px rgba(20, 10, 24, 0.06), 0 12px 32px rgba(20, 10, 24, 0.14);
-  --shadow-lg: 0 4px 8px rgba(20, 10, 24, 0.08), 0 28px 64px rgba(20, 10, 24, 0.26);
-  --shadow-glow: 0 0 0 1px #f2613f33, 0 8px 32px #f2613f30;
+  --shadow-sm: 0 1px 2px rgba(6, 29, 20, 0.1);
+  --shadow: 0 2px 4px rgba(6, 29, 20, 0.08), 0 12px 32px rgba(6, 29, 20, 0.18);
+  --shadow-lg: 0 4px 8px rgba(6, 29, 20, 0.1), 0 28px 64px rgba(6, 29, 20, 0.32);
+  --shadow-glow: 0 0 0 1px #d3968c40, 0 10px 36px #d3968c38;
 
   /* --- type --- */
   --font: var(--font-body), ui-sans-serif, system-ui, -apple-system,
@@ -135,8 +135,8 @@ body {
   /* The field: a deep room with a soft warm light in the top third, so a
      photograph in the middle of the page looks lit rather than pasted. */
   background:
-    radial-gradient(900px 520px at 50% -8%, #4a2d55 0%, transparent 62%),
-    radial-gradient(700px 400px at 88% 4%, #6b3a4a2e 0%, transparent 70%),
+    radial-gradient(900px 540px at 50% -10%, #105666 0%, transparent 64%),
+    radial-gradient(760px 420px at 86% 2%, #d3968c26 0%, transparent 72%),
     var(--field);
   background-attachment: fixed;
   color: var(--on-field);
@@ -185,7 +185,10 @@ h3 {
   font-family: var(--font-display);
   line-height: var(--lh-head);
   letter-spacing: var(--track-head);
-  font-weight: 700;
+  font-weight: 600;
+  /* Fraunces' soft serifs and a little wonk: the difference between a
+     typeface that was chosen and one that was defaulted to (D51). */
+  font-variation-settings: 'SOFT' 40, 'WONK' 1;
 }
 
 h1 { font-size: var(--t-32); }
@@ -263,11 +266,13 @@ ul {
   gap: var(--s-2);
   font-weight: 650;
   letter-spacing: -0.02em;
-  font-size: var(--t-17);
+  font-size: var(--t-20);
   color: var(--on-field);
   text-decoration: none;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
+  font-variation-settings: 'SOFT' 80, 'WONK' 1;
+  letter-spacing: -0.015em;
 }
 
 .stack {
@@ -334,7 +339,14 @@ ul {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  /* Dark on the rose, not white: white over #d3968c is 2.4:1 and fails. */
+  color: var(--field);
+  font-weight: 650;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #dca69d;
+  border-color: #dca69d;
 }
 
 .btn-primary:disabled {
@@ -918,7 +930,7 @@ button.option-hit:active { transform: scale(0.98); }
 .tally-fill {
   display: block;
   height: 100%;
-  background: #c3b4a4;
+  background: #c7c9a4;
   border-radius: var(--r-pill);
   transition: width var(--dur-bar) var(--ease-bar);
 }
@@ -1565,6 +1577,28 @@ button.option-hit:active { transform: scale(0.98); }
 
 /* --- landing (§16.3, §17.2) ---------------------------------------------- */
 
+/* A standing hint on the compose screen: the region feature cannot be
+   discovered by looking at an empty upload box. */
+.hint-region {
+  margin: var(--s-3) auto 0;
+  max-width: 44ch;
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  text-align: start;
+  font-size: var(--t-13);
+  line-height: 1.45;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: var(--r-chip);
+  padding: var(--s-2) var(--s-3);
+}
+
+.hint-region span {
+  font-size: var(--t-15);
+  line-height: 1.2;
+}
+
 /* --- landing ------------------------------------------------------------ */
 
 .landing {
@@ -1594,16 +1628,21 @@ button.option-hit:active { transform: scale(0.98); }
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--t-hero);
-  font-weight: 800;
+  font-weight: 600;
   line-height: var(--lh-hero);
   letter-spacing: var(--track-hero);
   color: var(--on-field);
-  max-width: 16ch;
+  max-width: 17ch;
+  font-variation-settings: 'SOFT' 60, 'WONK' 1, 'opsz' 144;
 }
 
+/* The resolution of the sentence, set in the italic, which is where
+   Fraunces keeps most of its personality. */
 .hero-title em {
-  font-style: normal;
+  font-style: italic;
+  font-weight: 600;
   color: var(--accent);
+  font-variation-settings: 'SOFT' 80, 'WONK' 1, 'opsz' 144;
 }
 
 .hero-sub {
@@ -1710,17 +1749,20 @@ button.option-hit:active { transform: scale(0.98); }
 
 .bubble-you {
   align-self: flex-end;
-  background: #f2613f2e;
+  background: #d3968c33;
   color: var(--on-field);
   border-bottom-right-radius: 5px;
 }
 
 .bubble-dump {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
-  max-width: 85%;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  /* A definite width, not max-width: the cells are empty, so on `auto` the
+     tracks resolve to zero and the whole thing vanishes. */
+  width: 72%;
   align-self: flex-start;
+  margin-bottom: var(--s-1);
 }
 
 .bubble-dump i {
@@ -1732,9 +1774,9 @@ button.option-hit:active { transform: scale(0.98); }
 }
 
 /* Enough of them, small enough, that the eye reads "too many to scan". */
-.bubble-dump i:nth-child(3n) { background: linear-gradient(145deg, #e8b14c4d, #e8b14c1f); }
-.bubble-dump i:nth-child(4n) { background: linear-gradient(145deg, #f2613f4d, #f2613f1f); }
-.bubble-dump i:nth-child(5n) { background: linear-gradient(145deg, #3fae844d, #3fae841f); }
+.bubble-dump i:nth-child(3n) { background: linear-gradient(145deg, #8399584d, #83995826); }
+.bubble-dump i:nth-child(4n) { background: linear-gradient(145deg, #d3968c59, #d3968c26); }
+.bubble-dump i:nth-child(5n) { background: linear-gradient(145deg, #1056664d, #10566626); }
 
 .chat-note {
   margin: 0;
@@ -1774,7 +1816,7 @@ button.option-hit:active { transform: scale(0.98); }
   display: block;
   height: 100%;
   border-radius: var(--r-pill);
-  background: #c3b4a4;
+  background: #c7c9a4;
 }
 
 .clear-row[data-win='true'] .clear-track i {
@@ -1903,7 +1945,7 @@ button.option-hit:active { transform: scale(0.98); }
 
 .region-demo-box[data-lit='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px #f2613f4d, 0 10px 28px #f2613f40;
+  box-shadow: 0 0 0 3px #d3968c59, 0 10px 28px #d3968c4d;
 }
 
 .region-demo-pin {
@@ -1931,7 +1973,7 @@ button.option-hit:active { transform: scale(0.98); }
   left: var(--s-3);
   right: var(--s-3);
   bottom: var(--s-3);
-  background: #1c1118e0;
+  background: #0a3323e8;
   backdrop-filter: blur(8px);
   color: #fff;
   border-radius: var(--r-chip);
@@ -1972,9 +2014,12 @@ button.option-hit:active { transform: scale(0.98); }
 }
 
 .voice-said {
-  font-size: var(--t-15);
+  font-family: var(--font-display);
+  font-size: var(--t-17);
   color: var(--ink-soft);
   font-style: italic;
+  line-height: 1.4;
+  font-variation-settings: 'SOFT' 70, 'WONK' 1;
 }
 
 .voice-fields {
@@ -2024,6 +2069,8 @@ button.option-hit:active { transform: scale(0.98); }
   font-size: var(--t-display);
   color: var(--on-field);
   letter-spacing: var(--track-head);
+  font-style: italic;
+  font-variation-settings: 'SOFT' 80, 'WONK' 1;
 }
 
 .shown-pair {
@@ -2080,7 +2127,7 @@ button.option-hit:active { transform: scale(0.98); }
   width: 40px;
   height: 40px;
   border-radius: var(--r-pill);
-  background: #f2613f26;
+  background: #d3968c2e;
   color: var(--accent);
 }
 
