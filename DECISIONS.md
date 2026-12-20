@@ -198,3 +198,13 @@ Every stage returns either schema-valid data or one of three reasons: `quota`,
 over a working manual path, and a function that throws invites a route to turn
 a slow model into an error screen. A caller that gets `ok: false` shows a
 quiet inline note and leaves the typed fields exactly as they are.
+
+## D20. `lib/limits.ts` holds the §11.3 numbers for both sides
+
+The browser enforces the §11.3 limits before a byte leaves the device and the
+server enforces them again, because the browser is not to be trusted. That
+means both sides need the same numbers, and `lib/client/*` may not import a
+server module. `lib/limits.ts` imports nothing at all, so it is browser-safe
+by construction, and it joins `lib/language.ts` and `lib/ids.ts` on the short
+list in `test/boundaries.test.ts`. Keeping one copy is what stops the two
+sides drifting apart.

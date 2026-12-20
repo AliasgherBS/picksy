@@ -8,13 +8,11 @@
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { MAX_REASON, MAX_VOTES } from './limits.ts';
 import { SESSION_TTL_SECONDS, keys, store } from './redis.ts';
 import type { Session, Tally, TallyEntry, Vote } from './types.ts';
 
-/** §11.3: 500 votes per session; the 501st voter gets results read-only. */
-export const MAX_VOTES = 500;
-/** §11.3: 120 characters. */
-export const MAX_REASON = 120;
+export { MAX_REASON, MAX_VOTES } from './limits.ts';
 /** How many reason lines the tally carries back. */
 const REASONS_RETURNED = 20;
 

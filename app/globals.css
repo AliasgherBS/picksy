@@ -1195,3 +1195,89 @@ button.option-hit:active { transform: scale(0.98); }
   font-size: var(--t-13);
   color: var(--accent-ink);
 }
+
+/* --- voice (§7.1 P4, §10.5) --------------------------------------------- */
+
+.mic {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.mic-hold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: var(--t-17);
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background var(--dur-press) ease-out,
+    border-color var(--dur-press) ease-out, transform var(--dur-press) ease-out;
+}
+
+.mic-hold:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.mic-hold-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.mic-hold:disabled {
+  color: var(--ink-faint);
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 40px;
+}
+
+.wave span {
+  display: block;
+  width: 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  transition: height 90ms linear;
+}
+
+.mic-fallback {
+  gap: var(--s-2);
+}
+
+.mic-fallback .field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave span {
+    transition: none;
+  }
+}
+
+.voice {
+  gap: var(--s-3);
+}
+
+.transcript {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-input);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}

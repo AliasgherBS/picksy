@@ -11,11 +11,10 @@ import {
 } from './ids.ts';
 import { SESSION_TTL_SECONDS, keys, store } from './redis.ts';
 import { deleteObjects } from './blob.ts';
+import { MAX_OPTIONS, MIN_OPTIONS } from './limits.ts';
 import type { Option, PublicSession, Session } from './types.ts';
 
-/** §11.3: 2 minimum, 6 maximum. */
-export const MIN_OPTIONS = 2;
-export const MAX_OPTIONS = 6;
+export { MAX_OPTIONS, MIN_OPTIONS } from './limits.ts';
 /** §9.5: 30 days. */
 export const RETENTION_MS = SESSION_TTL_SECONDS * 1000;
 

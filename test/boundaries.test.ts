@@ -55,7 +55,7 @@ function resolveLocal(rel: string, spec: string): string | null {
 
 const BROWSER_DIRS = ['components', 'lib/client'];
 /** The only `lib/` modules a browser file may import for their values. */
-const BROWSER_SAFE_LIB = ['lib/language', 'lib/ids'];
+const BROWSER_SAFE_LIB = ['lib/language', 'lib/ids', 'lib/limits'];
 
 test('components/ and lib/client/ never import server-only lib modules', () => {
   const offenders: string[] = [];

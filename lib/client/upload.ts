@@ -10,9 +10,10 @@
 import { upload as blobUpload } from '@vercel/blob/client';
 import { aiCopy, toWebFormat } from './downscale.ts';
 
-/** §11.3: 8 MB each. */
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-export const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+import { ACCEPT_ATTRIBUTE, MAX_IMAGE_BYTES } from '../limits.ts';
+
+export { MAX_IMAGE_BYTES };
+export const ACCEPT = ACCEPT_ATTRIBUTE;
 
 export type UploadMode = 'vercel-blob' | 'local';
 

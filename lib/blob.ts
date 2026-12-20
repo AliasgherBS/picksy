@@ -12,17 +12,9 @@ import path from 'node:path';
 import { handleUpload } from '@vercel/blob/client';
 import { del, list } from '@vercel/blob';
 import { env } from './env.ts';
+import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from './limits.ts';
 
-/** §11.3: 8 MB per image. */
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-/** §11.3: jpeg, png, webp, heic. */
-export const ALLOWED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/heic',
-  'image/heif',
-] as const;
+export { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from './limits.ts';
 
 export type UploadPlan =
   | { mode: 'vercel-blob'; handleUploadUrl: string }

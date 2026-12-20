@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import NextImage from 'next/image';
 import { Camera, Image as ImageIcon, Pin, Plus, Spinner, X } from '@/components/icons';
 import { RegionEditor } from '@/components/region-editor';
+import { MicButton } from '@/components/mic-button';
 import { useToast } from '@/components/toast';
 import { Field } from '@/components/field';
 import { t } from '@/lib/language.ts';
@@ -34,8 +35,7 @@ import {
 import type { Draft, DraftOption } from '@/lib/client/draft.ts';
 import type { Region } from '@/lib/types.ts';
 
-export const MIN_OPTIONS = 2;
-export const MAX_OPTIONS = 6;
+import { MAX_OPTIONS, MIN_OPTIONS } from '@/lib/limits.ts';
 
 type Props = { uploadMode: UploadMode; assistant: 'openai' | 'fixtures' };
 
@@ -51,6 +51,7 @@ export function Compose({ uploadMode }: Props) {
   const [busy, setBusy] = useState(0);
   const [creating, setCreating] = useState(false);
   const [marking, setMarking] = useState<string | null>(null);
+  const [transcript, setTranscript] = useState('');
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -321,6 +322,19 @@ export function Compose({ uploadMode }: Props) {
             event.target.value = '';
           }}
         />
+
+        {count >= 1 ? (
+          <section className="panel stack voice">
+            <MicButton
+              locale={draft.locale}
+              onText={(text) => setTranscript(text)}
+              onError={(message) => toast(message, 'warn')}
+            />
+            {transcript ? (
+              <p className="small muted transcript">{transcript}</p>
+            ) : null}
+          </section>
+        ) : null}
 
         {count === 0 ? (
           <DropZone
