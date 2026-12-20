@@ -251,3 +251,21 @@ of arithmetic, and the result is a true cover crop at every grid shape.
 The obvious alternative — an absolute URL back to this app — is refused by
 the OG renderer's SSRF guard for localhost, so it would work in production
 and fail in every local run. Blob URLs are passed through untouched.
+
+## D26. The demo seeds itself on demand
+
+`scripts/seed-demo.ts` exists and works, but with no Upstash credentials the
+store lives inside one process, so a seed run from the command line would be
+invisible to `next dev`. `lib/demo.ts` therefore exposes `ensureDemo()`,
+which writes the fixed session and its six votes only when the session is
+missing, and both `/demo` and the landing page call it. That satisfies §W20's
+"the demo link always works" in every configuration, and it stays idempotent:
+real votes cast on the demo are never overwritten.
+
+## D27. The landing sample sends multi-item photos to the real page
+
+Tapping the green or red card on the landing page casts a real vote. Tapping
+the photograph with four suits in it opens the session instead, because that
+option cannot honestly be answered by tapping a card — the whole point of it
+is choosing inside the photo, and a teaser that quietly votes for "the four
+of them" would misrepresent the feature it is there to show.
