@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { callStage } from '@/lib/model.ts';
 import { imageInputOrNull } from '@/lib/ai-input.ts';
-import { callerIp, fail, rateLimited } from '@/lib/http.ts';
+import { callerIp, fail, notSameSite, rateLimited, sameSite } from '@/lib/http.ts';
 import { limitRequest } from '@/lib/ratelimit.ts';
 import { t } from '@/lib/language.ts';
 
@@ -15,6 +15,8 @@ export const maxDuration = 30;
 const body = z.object({ url: z.string().min(1) });
 
 export async function POST(request: Request) {
+  if (!sameSite(request)) return notSameSite();
+
   const limit = await limitRequest(request);
   if (!limit.ok) return rateLimited(limit.retryAfter);
 

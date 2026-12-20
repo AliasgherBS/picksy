@@ -4,7 +4,7 @@
 import { NextResponse } from 'next/server';
 import { isId } from '@/lib/ids.ts';
 import { closeSession, isOwner, readSession } from '@/lib/session.ts';
-import { forbidden, gone, notFound, rateLimited } from '@/lib/http.ts';
+import { forbidden, gone, notFound, notSameSite, rateLimited, sameSite } from '@/lib/http.ts';
 import { limitRequest } from '@/lib/ratelimit.ts';
 
 export const dynamic = 'force-dynamic';
@@ -13,6 +13,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!sameSite(request)) return notSameSite();
+
   const limit = await limitRequest(request);
   if (!limit.ok) return rateLimited(limit.retryAfter);
 

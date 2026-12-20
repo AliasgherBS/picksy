@@ -392,3 +392,39 @@ a locally uploaded photograph while working perfectly on a Blob URL.
 `modelImage()` in `lib/ai-input.ts` reads a local file off the disk and sends
 it as a data URL instead. A Blob URL and a data URL pass through untouched, so
 the deployed path is unchanged.
+
+## D36. A same-site check in front of every POST
+
+Picksy is now deployed with real model keys behind it, and a share link is
+public by design. Per-IP limits (§11.3) slow a scripted loop down; they do not
+stop one, and the daily AI quota is per IP, which an attacker has more than
+one of.
+
+So every POST route now begins with `sameSite()` in `lib/http.ts`: it compares
+the request's `Origin` against `x-forwarded-host` (falling back to `host`),
+with `sec-fetch-site` as a cheap early out, and answers 403 with a readable
+sentence when they do not match.
+
+Four details decide whether it works at all:
+
+- A **missing** Origin fails. That is the whole point — `curl` sends none, so
+  this is what refuses the cheapest abuse. A check that only rejects a
+  *mismatched* Origin stops nothing.
+- `x-forwarded-host` comes before `host`. Behind Vercel's proxy `host` is not
+  always the public hostname, and checking it alone rejects real traffic.
+- `sec-fetch-site` is not relied on; older clients omit it.
+- **POST only.** Browsers send no `Origin` on an ordinary page visit, so the
+  same check on a page route would lock people out of their own share links.
+
+`/api/upload/token` is deliberately exempt. Vercel Blob calls that route back
+server to server after a client upload (`onUploadCompleted`), with no browser
+Origin, so guarding it would break every upload on the deployed app.
+
+This is not authentication: anyone can set a header deliberately. It is a
+wall against casual scripting and against other sites, which combined with the
+per-IP window, the daily quota and the byte ceilings is the right shape for a
+public app on a shared budget. The real backstop remains the provider's own
+spend limit.
+
+Credit where due: the Ruko Zara session had already solved this and sent the
+check over rather than having me rediscover it.

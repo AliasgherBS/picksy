@@ -6,12 +6,14 @@
 import { NextResponse } from 'next/server';
 import { createInput, createSession } from '@/lib/session.ts';
 import { env } from '@/lib/env.ts';
-import { fail, rateLimited } from '@/lib/http.ts';
+import { fail, notSameSite, rateLimited, sameSite } from '@/lib/http.ts';
 import { limitRequest } from '@/lib/ratelimit.ts';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
+  if (!sameSite(request)) return notSameSite();
+
   const limit = await limitRequest(request);
   if (!limit.ok) return rateLimited(limit.retryAfter);
 

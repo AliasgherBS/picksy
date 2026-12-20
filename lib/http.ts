@@ -44,6 +44,46 @@ export function forbidden(): Response {
 }
 
 /**
+ * Is this request coming from Picksy's own pages?
+ *
+ * A public link with real model keys behind it is a standing invitation to a
+ * scripted loop, and per-IP limits only slow one down. The useful part is
+ * that a *missing* Origin fails: `curl` sends none, so this refuses the
+ * cheapest kind of abuse outright. It is not authentication — anyone can set
+ * a header on purpose — it is a wall against casual scripting and other
+ * sites, which is the shape the problem actually has (DECISIONS.md D36).
+ *
+ * POST only. Browsers do not send `Origin` on an ordinary page visit, so
+ * putting this on a GET would lock people out of their own share links.
+ */
+export function sameSite(request: Request): boolean {
+  // Cheap early out where the browser tells us directly. Absent on older
+  // clients, so the Origin comparison behind it does the real work.
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return false;
+
+  const origin = request.headers.get('origin');
+  // Behind Vercel's proxy `host` is not always the public hostname, so the
+  // forwarded one comes first; checking `host` alone rejects real traffic.
+  const host =
+    request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+export function notSameSite(): Response {
+  return fail(
+    403,
+    'not_same_site',
+    'Requests have to come from the Picksy app itself.',
+  );
+}
+
+/**
  * The caller's IP, for rate limiting only. Never stored, never logged
  * alongside content (§9.5).
  */

@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 import { isId } from '@/lib/ids.ts';
 import { readSession } from '@/lib/session.ts';
 import { castVote, voteInput } from '@/lib/vote.ts';
-import { fail, gone, notFound, rateLimited } from '@/lib/http.ts';
+import { fail, gone, notFound, notSameSite, rateLimited, sameSite } from '@/lib/http.ts';
 import { limitRequest } from '@/lib/ratelimit.ts';
 import { attachVoterCookie, mintVoterId, voterIdFrom } from '@/lib/voter.ts';
 
@@ -15,6 +15,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!sameSite(request)) return notSameSite();
+
   const limit = await limitRequest(request);
   if (!limit.ok) return rateLimited(limit.retryAfter);
 
